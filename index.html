@@ -75,8 +75,11 @@ h2{font-size:22px;margin:28px 0 10px}
 .de{direction:ltr;unicode-bidi:isolate;font-weight:600}
 .g-der{color:var(--der)}.g-die{color:var(--die)}.g-das{color:var(--das)}.g-pl{color:var(--pl)}
 .words{display:grid;gap:6px}
-.wrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.wrow{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
 .wrow .st{font-size:13px}
+.wrow .hold{grid-column:1/-1}.wrow .hold:empty{display:none}
+.say.m{background:var(--die);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px}.legend span{white-space:nowrap}
 .say{border:0;background:var(--soft);border-radius:50%;width:40px;height:40px;font-size:18px;flex:none}
 .card{border-radius:26px;border:3px solid #141414;background:var(--bg);padding:22px 18px;text-align:center;min-height:300px;
   display:flex;flex-direction:column;justify-content:center;gap:10px;box-shadow:6px 6px 0 #141414}
@@ -337,7 +340,7 @@ const MIC_ERR = {
   busy: "لحظة، لسه بسمع…"
 };
 function verdict(sc){
-  if (sc >= 0.9) return ["🌟 ممتاز! نطقك مظبوط", "var(--ok)"];
+  if (sc >= 0.97) return ["🌟 ممتاز! نطقك مظبوط", "var(--ok)"];
   if (sc >= 0.75) return ["👍 كويس جدًا، قريبة أوي", "var(--das)"];
   if (sc >= 0.5) return ["🙂 قريبة، اسمعي تاني وركّزي على الحروف الملوّنة", "#d97706"];
   return ["💪 لسه مش واضحة، اسمعيها ببطء 🐢 وجرّبي تاني", "var(--bad)"];
@@ -382,9 +385,9 @@ function micBox(target, bare, onResult, label, evalFn){
       h("b", {style: "color:" + col}, msg + " — " + pct(score) + "٪"),
       h("div", {class: "meter"}, h("span", {style: "width:" + pct(score) + "%;background:" + col})),
       h("div", null, "سمعتك بتقولي: ", h("span", {class: "de"}, final[0] || "")),
-      score < 0.9 ? h("div", null, "المطلوب: ", diffView(final[0] || "", target)) : null,
+      score < 0.97 ? h("div", null, "المطلوب: ", diffView(final[0] || "", target)) : null,
       noArt ? h("div", null, "📌 الكلمة نفسها مظبوطة، بس قولي الأداة معاها كمان.") : null,
-      score < 0.9 ? h("div", {class: "btns", style: "margin:6px 0 0"}, h("button", {class: "btn", type: "button", onclick: e => { e.stopPropagation(); say(target, true); }}, "🐢 اسمعي الصح ببطء")) : null));
+      score < 0.97 ? h("div", {class: "btns", style: "margin:6px 0 0"}, h("button", {class: "btn", type: "button", onclick: e => { e.stopPropagation(); say(target, true); }}, "🐢 اسمعي الصح ببطء")) : null));
     if (onResult) onResult(score);
   }
   // البديل: مايك الكيبورد (Gboard) بيكتب اللي بتقوليه في المربع
@@ -644,11 +647,25 @@ const tileBtn = (ic, t, s, fn) => h("button", {class: "tile", onclick: fn}, h("s
 function wordsView(tid){
   const t = TOPICS.find(x => x.id === tid), ws = byTopic[tid];
   $("#title").textContent = "📋 " + t.name;
-  app.append(h("h1", null, t.icon + " " + t.name), h("p", {class: "muted"}, "💙 der  ❤️ die  💚 das  💜 جمع. دوسي 🔊 تسمعي."));
+  app.append(h("h1", null, t.icon + " " + t.name),
+    h("div", {class: "legend"}, h("span", null, "💙 ", h("b", {class: "de g-der"}, "der")), h("span", null, "❤️ ", h("b", {class: "de g-die"}, "die")),
+      h("span", null, "💚 ", h("b", {class: "de g-das"}, "das")), h("span", null, "💜 ", h("b", {class: "de g-pl"}, "die"), " (جمع)")),
+    h("p", {class: "muted", style: "margin-top:0"}, "🔊 اسمعي الكلمة · 🎤 قوليها بصوتك وأنا أصححلك."),
+    h("button", {class: "btn main", style: "width:100%;margin-bottom:10px", onclick: () => startQuiz(ws, "speak", "🎤 انطقي: " + t.name)}, "🎤 انطقي كلمات الموضوع ورا بعض"));
   const list = h("div", {class: "words"});
   for (const w of ws){
     const b = box(w);
-    list.append(h("div", {class: "wrow"}, sayBtn(full(w)), deEl(w), h("span", null, w.ar), h("span", {class: "st"}, b >= 3 ? "✅" : b > 0 ? "🟡" : "⚪")));
+    const st = h("span", {class: "st"}, b >= 3 ? "✅" : b > 0 ? "🟡" : "⚪");
+    const hold = h("div", {class: "hold"});
+    const mic = h("button", {class: "say m", "aria-label": "انطقي", onclick: () => {
+      if (!hold.firstChild){
+        hold.append(micBox(full(w), art(w) ? w.de : null, sc => {
+          if (sc >= 0.75){ wordResult(w, true); save(); const nb = box(w); st.textContent = nb >= 3 ? "✅" : "🟡"; }
+        }));
+      }
+      const mb = hold.querySelector(".mic"); if (mb) mb.click();
+    }}, "🎤");
+    list.append(h("div", {class: "wrow"}, sayBtn(full(w)), mic, deEl(w), h("span", null, w.ar), st, hold));
   }
   app.append(list);
 }
