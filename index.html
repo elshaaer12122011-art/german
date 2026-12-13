@@ -311,7 +311,7 @@ function listenStart(cb){
       if (res.isFinal){ const alts = []; for (let i = 0; i < res.length; i++) alts.push(res[i].transcript); end({final: alts}); try{ r.stop(); }catch(_){} }
       else cb({partial: res[0].transcript});
     };
-    r.onerror = e => end({error: e.error === "not-allowed" || e.error === "service-not-allowed" ? "not_granted" : e.error === "no-speech" ? "nospeech" : "upstream_error"});
+    r.onerror = e => end({error: e.error === "not-allowed" || e.error === "service-not-allowed" ? "not_granted" : e.error === "no-speech" || e.error === "aborted" ? "nospeech" : e.error === "network" ? "network" : e.error === "language-not-supported" ? "unavailable" : "upstream_error"});
     r.onend = () => end({error: "nospeech"});
     try{ r.start(); }catch(e){ SESS = null; return "none"; }
     return "ok";
@@ -364,7 +364,8 @@ const MIC_ERR = {
   rate_limited: "استني ثانية وجرّبي تاني.",
   nospeech: "ماسمعتش حاجة 🤔 دوسي 🎤 وقولي الكلمة بصوت واضح.",
   upstream_error: "حصلت مشكلة في المايك، جرّبي تاني.",
-  busy: "لحظة، لسه بسمع…"
+  busy: "لحظة، لسه بسمع…",
+  network: "التعرّف على الصوت محتاج إنترنت. اتأكدي إن النت شغال وجرّبي تاني."
 };
 function verdict(sc){
   if (sc >= 0.97) return ["🌟 ممتاز! نطقك مظبوط", "var(--ok)"];
@@ -394,7 +395,7 @@ function diffView(heardTxt, target){
 }
 // صندوق المايك: target النص، bare من غير أداة، onResult(score)
 let MIC_BROKEN = false;
-try{ MIC_BROKEN = localStorage.getItem("de_mic_broken") === "1"; }catch(e){}
+try{ localStorage.removeItem("de_mic_broken"); }catch(e){}
 function micBox(target, bare, onResult, label, evalFn){
   const res = h("div"), kb = h("div");
   function show(final){
@@ -430,7 +431,7 @@ function micBox(target, bare, onResult, label, evalFn){
       h("div", null, "1) دوسي في المربع اللي تحت. 2) دوسي 🎤 اللي في الكيبورد. 3) ", evalFn ? "قولي جملتك." : h("span", null, "قولي: ", h("span", {class: "de"}, target))),
       h("div", {class: "muted", style: "font-size:13px"}, "مهم: لازم الكيبورد يكون على اللغة الألمانية وإنتِ بتتكلمي (Gboard ← الإعدادات ← اللغات ← إضافة Deutsch، وبعدين بدّلي اللغة من زرار 🌐 أو المسطرة)، وإلا هيكتب كلامك بالعربي."),
       inp, h("button", {class: "btn main", type: "button", style: "width:100%;margin-top:8px", onclick: go}, "قيّميني ✓"),
-      h("button", {class: "btn", type: "button", style: "width:100%;margin-top:6px;font-size:14px", onclick: e => { e.stopPropagation(); MIC_BROKEN = false; try{ localStorage.removeItem("de_mic_broken"); }catch(_){} kb.replaceChildren(); res.replaceChildren(h("div", {class: "pres"}, "تمام، دوسي 🎤 انطقي تاني نجرّب مايك الصفحة.")); }}, "🔁 جرّبي مايك الصفحة تاني")));
+      h("button", {class: "btn", type: "button", style: "width:100%;margin-top:6px;font-size:14px", onclick: e => { e.stopPropagation(); MIC_BROKEN = false; kb.replaceChildren(); res.replaceChildren(h("div", {class: "pres"}, "تمام، دوسي 🎤 انطقي تاني نجرّب مايك الصفحة.")); }}, "🔁 جرّبي مايك الصفحة تاني")));
     setTimeout(() => { try{ inp.focus(); }catch(e){} }, 50);
   }
   const btn = h("button", {class: "mic", type: "button", onclick: ev => {
@@ -441,8 +442,11 @@ function micBox(target, bare, onResult, label, evalFn){
       if (x.partial != null){ res.replaceChildren(h("div", {class: "pres"}, "🎧 بسمعك… ", h("span", {class: "de"}, x.partial))); return; }
       btn.classList.remove("on"); btn.textContent = label || "🎤 انطقي";
       if (x.error){
-        const soft = ["nospeech", "rate_limited", "busy", "dismissed"].includes(x.error);
-        if (!soft){ MIC_BROKEN = true; try{ localStorage.setItem("de_mic_broken", "1"); }catch(e){} res.replaceChildren(); openKb("مايك الصفحة مقفول في المتصفح (" + x.error + ")، فاستخدمي مايك الكيبورد بداله 👇"); }
+        const hard = ["not_granted", "unavailable"].includes(x.error);
+        if (hard){
+          MIC_BROKEN = true; res.replaceChildren();
+          openKb(x.error === "not_granted" ? "Chrome مانع المايك للموقع ده. علشان تفتحيه: دوسي على الأيقونة اللي على شمال العنوان فوق ← الأذونات ← الميكروفون ← سماح، وبعدين دوسي 🔁 تحت. ولحد ما تعملي كده، استخدمي مايك الكيبورد 👇" : "التعرّف على الكلام الألماني مش متاح هنا، فاستخدمي مايك الكيبورد 👇");
+        }
         else res.replaceChildren(h("div", {class: "pres"}, MIC_ERR[x.error] || MIC_ERR.upstream_error));
         return;
       }
@@ -450,8 +454,7 @@ function micBox(target, bare, onResult, label, evalFn){
     });
     if (st !== "ok"){
       if (st === "busy"){ res.replaceChildren(h("div", {class: "pres"}, MIC_ERR.busy)); return; }
-      MIC_BROKEN = true; try{ localStorage.setItem("de_mic_broken", "1"); }catch(e){}
-      openKb("المايك مش متاح في الصفحة دي، فاستخدمي مايك الكيبورد بداله 👇"); return;
+      openKb("المايك مش متاح في الصفحة دي (افتحي الرابط من Google Chrome). لحد كده استخدمي مايك الكيبورد 👇"); return;
     }
     btn.classList.add("on"); btn.textContent = "⏹ بسمعك… دوسي لما تخلّصي";
     res.replaceChildren(h("div", {class: "pres"}, evalFn ? "🎧 اتكلمي دلوقتي…" : h("span", null, "🎧 قولي: ", h("span", {class: "de"}, target))));
