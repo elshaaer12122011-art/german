@@ -275,13 +275,13 @@ let TTS = null;
 (async () => { try{ if (window.claude && window.claude.use) TTS = await window.claude.use("tts"); }catch(e){} })();
 // ---------- اختيار الصوت والنبرة ----------
 const TONES = [
-  ["🙂", "عادي", 1, 1], ["👩", "نسائي هادئ", 1.25, 0.95], ["👩‍🦰", "نسائي رقيق", 1.5, 1], ["👨", "رجالي", 0.75, 0.95], ["🧔", "رجالي عميق", 0.5, 0.9],
-  ["🎙️", "مذيع واضح", 0.9, 0.85], ["🧒", "طفل", 1.9, 1.05], ["👵", "هادئ وبطيء", 1.1, 0.7], ["🐢", "بطيء جدًا للحفظ", 1, 0.55], ["⚡", "سريع (مثل الواقع)", 1, 1.2],
+  ["🙂", "عادي", 1, 1], ["🎙️", "أعمق قليلًا", 0.85, 0.95], ["🌸", "أرفع قليلًا", 1.15, 1], ["🐢", "بطيء للحفظ", 1, 0.7], ["⚡", "سريع (مثل الواقع)", 1, 1.15],
 ];
 const deVoices = () => { try{ return speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)); }catch(e){ return []; } };
 function myVoice(){ const vs = deVoices(); return vs.find(v => v.voiceURI === S.voice) || vs.find(v => /google/i.test(v.name)) || vs[0] || null; }
 const tone = () => TONES[S.tone || 0] || TONES[0];
-const customVoice = () => !!(S.voice || S.tone);
+const CV = [["buttery", "🎧 صوت Claude ١ (دافئ)"], ["airy", "🎧 صوت Claude ٢ (خفيف)"], ["glassy", "🎧 صوت Claude ٣ (صافٍ)"], ["rounded", "🎧 صوت Claude ٤ (عميق)"]];
+const customVoice = () => !S.cvoice && !!(S.voice || S.tone);
 function applyVoice(u, rate){
   u.lang = "de-DE"; const v = myVoice(); if (v){ u.voice = v; u.lang = v.lang; }
   const t = tone(); u.pitch = t[2]; u.rate = Math.max(0.4, Math.min(2, (rate || 0.85) * t[3]));
@@ -295,7 +295,7 @@ function webSay(text, rate){
   }catch(e){}
 }
 async function say(text, slow){
-  if (TTS && !customVoice()){ try{ await TTS.speak(text, {language: "de", rate: slow ? 0.75 : 0.95}); return; }catch(e){} }
+  if (TTS && !customVoice()){ try{ await TTS.speak(text, {language: "de", rate: slow ? 0.75 : 0.95, voice: S.cvoice || undefined}); return; }catch(e){} }
   webSay(text, slow ? 0.65 : 0.85);
 }
 try{ speechSynthesis.getVoices(); }catch(e){}
@@ -636,7 +636,7 @@ function home(){
     h("button", {class: "xtab grow", onclick: () => go("skills")}, h("em", null, "🌱"), h("span", null, h("b", null, "نمِّ مهاراتك"), h("small", null, fmt(SK.total) + " جملة + " + fmt(skAllWords().length) + " كلمة"))),
     h("button", {class: "xtab", onclick: () => go("tr")}, h("em", null, "🔤"), h("span", null, h("b", null, "المترجم"), h("small", null, "عربي ← ألماني")))),
     h("button", {class: "row", style: "min-height:48px;padding:6px 12px;margin:-6px 0 14px", onclick: voiceSheet}, h("span", {class: "ic"}, "🗣️"),
-      h("div", null, "الصوت: " + tone()[0] + " " + tone()[1] + (S.voice && myVoice() ? " · " + myVoice().name.replace(/Microsoft |Google /g, "").slice(0, 22) : ""), h("small", null, "اضغطي لاختيار صوت ونبرة من 10 نبرات"))));
+      h("div", null, "الصوت: " + (S.cvoice ? (CV.find(x => x[0] === S.cvoice) || ["", ""])[1] : tone()[0] + " " + tone()[1]) + (S.voice && myVoice() ? " · " + myVoice().name.replace(/Microsoft |Google /g, "").slice(0, 22) : ""), h("small", null, "اضغطي لاختيار الصوت والسرعة"))));
   const due = W.filter(isDue).length;
   const ringBox = h("div", {class: "ring"}, ring(sc.total), h("div", {class: "num"}, h("div", null, h("b", null, pct(sc.total) + "٪"), h("div", {class: "muted"}, "من " + LVN()))));
   const bar = (name, v) => h("div", {class: "bar"}, h("span", null, name), h("i", null, h("span", {style: "width:" + pct(v) + "%"})), h("span", null, pct(v) + "٪"));
@@ -1625,7 +1625,7 @@ async function readLoop(){
       const start = RD.i, batch = RD.segs.slice(start, start + 90);
       try{
         if (!RD.lineSub){ RD.lineSub = TTS.onLine(({id}) => { if (!RD.on || id == null) return; const k = +id; if (RD.segs[k]){ RD.i = k; markReading(RD.segs[k].el); playerUI(); } }); }
-        await TTS.speak(batch.map((s, k) => ({text: s.text.slice(0, 1900), language: s.lang === "de" ? "de" : "ar", id: String(start + k), rate: s.lang === "de" ? 0.9 * RD.rate : RD.rate})));
+        await TTS.speak(batch.map((s, k) => ({text: s.text.slice(0, 1900), language: s.lang === "de" ? "de" : "ar", id: String(start + k), rate: s.lang === "de" ? 0.9 * RD.rate : RD.rate, voice: s.lang === "de" && S.cvoice ? S.cvoice : undefined})));
         if (my !== RD.tok || RD.paused || !RD.on) return;
         RD.i = start + batch.length; playerUI(); continue;
       }catch(e){
@@ -1663,7 +1663,7 @@ function voiceSheet(){
   const old = document.getElementById("sheet"); if (old) old.remove();
   const body = h("div");
   const sh = h("div", {id: "sheet", class: "sheet-bg", onclick: e => { if (e.target === sh) sh.remove(); }}, h("div", {class: "sheet"}, body));
-  const demo = () => webSay("Hallo! Ich heiße Anna. Wie geht es dir?", 0.85);
+  const demo = () => say("Hallo! Ich heiße Anna. Wie geht es dir?");
   const chip = (on, txt, fn) => h("button", {class: "chip rd" + (on ? " on" : ""), style: "padding:0 12px;margin:3px", onclick: fn}, txt);
   const draw = () => {
     const vs = deVoices(), cur = myVoice();
@@ -1671,18 +1671,22 @@ function voiceSheet(){
     const gender = v => /female|weiblich|frau|anna|petra|helena|katja|hedda|marlene|vicki|sabine|amala|seraphina|elke|gisela|ingrid|klarissa|louisa|maja|tanja/i.test(v.name) ? "👩 " : /male|männlich|conrad|stefan|markus|hans|yannick|killian|florian|bernd|christoph|kasper|klaus|ralf|jonas|kai/i.test(v.name) ? "👨 " : "🗣️ ";
     body.replaceChildren(
       h("h2", {style: "margin-top:0"}, "🗣️ اختاري الصوت"),
+      TTS ? h("div", null, h("b", null, "⭐ أصوات Claude (أوضح وأطبع)"),
+        h("div", {style: "margin:6px 0 12px"}, ...CV.map(([id, nm]) => chip(S.cvoice === id, nm, () => { S.cvoice = id; save(); draw(); demo(); })))) : null,
       h("b", null, "١) صوت الهاتف الألماني (" + vs.length + ")"),
-      vs.length ? h("div", {style: "margin:6px 0 12px"}, ...vs.map(v => chip(cur && v.voiceURI === cur.voiceURI, gender(v) + vname(v) + " · " + v.lang, () => { S.voice = v.voiceURI; save(); draw(); demo(); })))
+      vs.length ? h("div", {style: "margin:6px 0 12px"}, ...vs.map(v => chip(!S.cvoice && cur && v.voiceURI === cur.voiceURI, gender(v) + vname(v) + " · " + v.lang, () => { S.voice = v.voiceURI; S.cvoice = null; save(); draw(); demo(); })))
         : h("p", {class: "muted"}, "لم أجد أصواتًا ألمانية في هذا المتصفح."),
-      h("b", null, "٢) النبرة (10 نبرات)"),
+      h("b", null, "٢) السرعة والنبرة"),
       h("div", {style: "margin:6px 0 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"}, ...TONES.map((t, i) =>
-        h("button", {class: "chip rd" + ((S.tone || 0) === i ? " on" : ""), style: "min-height:44px", onclick: () => { S.tone = i; save(); draw(); demo(); }}, t[0] + " " + t[1]))),
+        h("button", {class: "chip rd" + ((S.tone || 0) === i ? " on" : ""), style: "min-height:44px", onclick: () => { S.tone = i; S.cvoice = null; save(); draw(); demo(); }}, t[0] + " " + t[1]))),
       h("div", {class: "btns", style: "gap:8px"}, h("button", {class: "btn main", style: "flex:1", onclick: demo}, "🔊 جرّبي الصوت"),
-        h("button", {class: "btn", onclick: () => { S.voice = null; S.tone = 0; save(); draw(); demo(); }}, "↺ الافتراضي"),
+        h("button", {class: "btn", onclick: () => { S.voice = null; S.tone = 0; S.cvoice = null; save(); draw(); demo(); }}, "↺ الافتراضي"),
         h("button", {class: "btn", onclick: () => { sh.remove(); if (current.view === "home") render(); }}, "تم ✓")),
-      h("p", {class: "muted", style: "font-size:13px;margin-bottom:0"}, vs.length <= 2
-        ? "💡 هاتفكِ فيه عدد قليل من الأصوات الألمانية، لذلك صنعتُ 10 نبرات (رجالي، نسائي، طفل، بطيء…). لتحميل أصوات أكثر: الإعدادات ← تحويل النص إلى كلام ← محرّك Google ← الألمانية ← اختاري صوتًا وحمّليه، ثم أعيدي فتح الصفحة."
-        : "💡 جرّبي كل صوت مع النبرات حتى تجدي الأوضح لكِ. اختياركِ يُحفظ ويُستخدم في كل الموقع."));
+      h("div", {class: "tip", style: "font-size:14px;margin-bottom:0"}, vs.length <= 2
+        ? h("div", null, h("b", null, "💡 هاتفكِ فيه صوت ألماني واحد فقط"), " — لذلك تتشابه الأصوات. لكن محرّك Google في هاتفكِ فيه عدة أصوات ألمانية حقيقية (رجال ونساء)، وتستطيعين اختيار أحدها:",
+            h("ol", {style: "margin:6px 0 0;padding-inline-start:20px"}, h("li", null, "الإعدادات ← ابحثي عن «تحويل النص إلى كلام»."), h("li", null, "المحرّك المفضّل: «خدمات Google للكلام» ← اضغطي ⚙️ بجانبه."),
+              h("li", null, "«تثبيت بيانات الصوت» ← Deutsch (Deutschland)."), h("li", null, "ستظهر أصوات مرقّمة: اضغطي على كل واحد لتسمعيه، واختاري الذي يعجبكِ (بعضها رجالي)."), h("li", null, "أغلقي Chrome تمامًا وافتحي الموقع من جديد.")))
+        : "💡 جرّبي كل صوت حتى تجدي الأوضح لكِ. اختياركِ يُحفظ ويُستخدم في كل الموقع."));
   };
   draw(); document.body.append(sh);
   try{ speechSynthesis.onvoiceschanged = () => { if (document.body.contains(sh)) draw(); }; }catch(e){}
