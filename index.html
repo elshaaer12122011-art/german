@@ -359,6 +359,10 @@ main>h2:first-child{margin-top:4px}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.06;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cg%20fill%3D%22%231f4fd1%22%3E%3Crect%20x%3D%22130%22%20y%3D%2240%22%20width%3D%2240%22%20height%3D%22150%22%20rx%3D%2210%22/%3E%3Crect%20x%3D%22230%22%20y%3D%2240%22%20width%3D%2240%22%20height%3D%22150%22%20rx%3D%2210%22/%3E%3Crect%20x%3D%22165%22%20y%3D%2297%22%20width%3D%2270%22%20height%3D%2236%22/%3E%3C/g%3E%3Ctext%20x%3D%22200%22%20y%3D%22262%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2264%22%20fill%3D%22%231f4fd1%22%20letter-spacing%3D%222%22%3EHorus%3C/text%3E%3C/svg%3E") center 55%/min(80vw,520px) auto no-repeat}
 :root[data-theme=dark] body::before{opacity:.09}
 .splash b.wordmark{font-size:34px}
+.num.play,.stn.play{border:0;cursor:pointer;font:inherit}
+.wrow .num.play{background:var(--soft);color:var(--ink);border-radius:10px;min-width:34px;min-height:34px;font-weight:700}
+.wrow .num.play:active,.stn.play:active{background:var(--gold);color:var(--navy)}
+.reading .num.play{background:var(--gold);color:var(--navy)}
 </style>
 </head>
 <body>
@@ -990,23 +994,23 @@ function wordsView(tid){
   app.append(h("h1", null, t.icon + " " + t.name),
     h("div", {class: "legend"}, h("span", null, "💙 ", h("b", {class: "de g-der"}, "der")), h("span", null, "❤️ ", h("b", {class: "de g-die"}, "die")),
       h("span", null, "💚 ", h("b", {class: "de g-das"}, "das")), h("span", null, "💜 ", h("b", {class: "de g-pl"}, "die"), " (جمع)")),
-    h("p", {class: "muted", style: "margin-top:0"}, "🔊 استمع الكلمة · 🎤 قلها بصوتك وأنا أصحّح لكَ."),
+    h("p", {class: "muted", style: "margin-top:0"}, "🔊 استمع للكلمة · 🎤 قلها بصوتك وأنا أصحّح لكَ · اضغط على رقم أي كلمة ليبدأ الاستماع منها وما بعدها."),
     h("button", {class: "btn", style: "width:100%;margin-bottom:8px;background:var(--gold);color:#141414;font-weight:700", onclick: () => listenSheet("words", tid, t.name)}, "🎧 استمع للصفحة كلها (بدون يدين)"),
     h("button", {class: "btn main", style: "width:100%;margin-bottom:8px", onclick: () => startQuiz(ws, "speak", "🎤 انطق: " + t.name)}, "🎤 انطق كلمات الموضوع تباعًا"),
     h("div", {class: "btns", style: "margin:0 0 10px"},
       h("button", {class: "btn", style: "flex:1;background:var(--gold);color:#141414", onclick: () => startRecite(ws, false, t.name)}, "📝 تسميع الصفحة كلها"),
-      h("button", {class: "btn", style: "flex:1", onclick: () => startRecite(ws, true, t.name)}, "📝 تسميع الذي لم أحفظها")));
+      h("button", {class: "btn", style: "flex:1", onclick: () => startRecite(ws, true, t.name)}, "📝 تسميع ما لم أحفظه")));
   const cnt = h("div", {class: "wcount"});
   const updCount = () => {
     const m = ws.filter(w => box(w) >= 3).length, l = ws.filter(w => box(w) > 0 && box(w) < 3).length;
     cnt.replaceChildren(
-      h("div", null, h("b", {style: "color:var(--ok)"}, m), h("small", null, "✅ حفظتِها")),
+      h("div", null, h("b", {style: "color:var(--ok)"}, m), h("small", null, "✅ حفظتها")),
       h("div", null, h("b", null, l), h("small", null, "🟡 تتعلمها")),
       h("div", null, h("b", null, ws.length - m - l), h("small", null, "⚪ ما زال")));
   };
   updCount();
   app.append(h("p", {style: "margin:0 0 6px;font-weight:700"}, "الصفحة فيها " + ws.length + " كلمة"), cnt,
-    h("p", {class: "muted", style: "margin-top:-4px;font-size:14px"}, "🟡 = نطقتِها أو أجبتَ عليها صحيح مرة أو مرتين · ✅ = حفظتِها (3 مرات صحيح، في النطق أو التمارين)"));
+    h("p", {class: "muted", style: "margin-top:-4px;font-size:14px"}, "🟡 = نطقتها أو أجبت عنها صحيحًا مرة أو مرتين · ✅ = حفظتها (3 مرات صحيحة في النطق أو التمارين)"));
   const list = h("div", {class: "words"});
   ws.forEach((w, wi) => {
     const b = box(w);
@@ -1020,7 +1024,7 @@ function wordsView(tid){
       }
       const mb = hold.querySelector(".mic"); if (mb) mb.click();
     }}, "🎤");
-    list.append(h("div", {class: "wrow"}, h("span", {class: "num"}, wi + 1), sayBtn(full(w)), mic, deEl(w), h("span", null, w.ar), st, hold));
+    list.append(h("div", {class: "wrow"}, h("button", {class: "num play", title: "استمع من هذه الكلمة", "aria-label": "استمع من الكلمة " + (wi + 1), onclick: () => startListen(S.rdReps || 3, S.rdAr !== false, !!S.rdLoop, false, wi)}, wi + 1), sayBtn(full(w)), mic, deEl(w), h("span", null, w.ar), st, hold));
   });
   app.append(list);
 }
@@ -1901,6 +1905,8 @@ function voiceSheet(){
 function listenSheet(view, arg, title){
   const old = document.getElementById("sheet"); if (old) old.remove();
   let reps = S.rdReps || 3, withAr = S.rdAr !== false, loop = !!S.rdLoop, onlyNew = !!S.rdNew;
+  const total = view === "words" ? byTopic[arg].length : view === "sunit" ? skTrack(arg.id).units[arg.u].length : 0;
+  const fromIn = h("input", {type: "number", min: 1, max: total, value: 1, inputmode: "numeric", dir: "ltr", style: "width:90px;text-align:center;font-size:18px;padding:8px;border-radius:12px"});
   const body = h("div");
   const sh = h("div", {id: "sheet", class: "sheet-bg", onclick: e => { if (e.target === sh) sh.remove(); }}, h("div", {class: "sheet"}, body));
   const chip = (on, txt, fn) => h("button", {class: "chip rd" + (on ? " on" : ""), style: "padding:0 14px;margin:3px", onclick: fn}, txt);
@@ -1912,16 +1918,19 @@ function listenSheet(view, arg, title){
     h("b", null, "المعنى بالعربية بعد كل كلمة؟"),
     h("div", {style: "margin:6px 0 12px"}, chip(withAr, "نعم، اقرأ المعنى", () => { withAr = true; draw(); }), chip(!withAr, "لا، الألمانية فقط", () => { withAr = false; draw(); })),
     h("button", {class: "chip rd", style: "padding:0 14px;margin:0 0 12px", onclick: () => voiceSheet()}, "🗣️ تغيير الصوت: " + tone()[0] + " " + tone()[1]),
+    h("b", null, "ابدأ من الكلمة رقم"),
+    h("div", {style: "display:flex;align-items:center;gap:10px;margin:6px 0 12px"}, fromIn, h("span", {class: "muted"}, "من " + total + " · أو اضغط على رقم أي كلمة في القائمة")),
     h("b", null, "خيارات"),
     h("div", {style: "margin:6px 0 14px"}, chip(loop, "🔁 أعيد من البداية عند الانتهاء", () => { loop = !loop; draw(); }), chip(onlyNew, "⚪ فقط ما لم أحفظه", () => { onlyNew = !onlyNew; draw(); })),
     h("button", {class: "btn main", style: "width:100%;min-height:56px;font-size:19px", onclick: () => {
       S.rdReps = reps; S.rdAr = withAr; S.rdLoop = loop; S.rdNew = onlyNew; save(); sh.remove();
-      go(view, arg); setTimeout(() => startListen(reps, withAr, loop, onlyNew), 60);
+      const f = Math.min(total, Math.max(1, parseInt(fromIn.value) || 1)) - 1;
+      go(view, arg); setTimeout(() => startListen(reps, withAr, loop, onlyNew, f), 60);
     }}, "▶️ ابدأ الاستماع"),
     h("p", {class: "muted", style: "font-size:13px;margin-bottom:0"}, "💡 أثناء القيادة: شغل الاستماع ثم ضع الهاتف جانبًا. إذا كان صوت العربية غريبًا فاختر «الألمانية فقط»."));
   draw(); document.body.append(sh);
 }
-function startListen(reps, withAr, loop, onlyNew){
+function startListen(reps, withAr, loop, onlyNew, from){
   const segs = [];
   let items = [];
   if (current.view === "words"){
@@ -1931,14 +1940,17 @@ function startListen(reps, withAr, loop, onlyNew){
     const t = skTrack(current.arg.id), cards = [...document.querySelectorAll(".spcard")];
     items = t.units[current.arg.u].map(([de, ar], i) => ({de, ar, el: cards[i], skip: onlyNew && skVal(t, current.arg.u, i) >= 2}));
   }
-  items = items.filter(x => !x.skip);
-  if (!items.length){ toast("✅ حفظتَ كل كلمات الصفحة! ألغي خيار «فقط ما لم أحفظه» لتسمعها كلها."); return; }
+  items.forEach((x, i) => x.idx = i);
+  items = items.filter(x => !x.skip || x.idx === from);
+  if (!items.length){ toast("✅ حفظتَ كل كلمات الصفحة! ألغِ خيار «فقط ما لم أحفظه» لتسمعها كلها."); return; }
   items.forEach((x, k) => {
-    segs.push({lang: "de", text: Array(reps).fill(x.de.replace(/[.!?]+$/, "")).join(". ") + ".", el: x.el, n: k + 1, of: items.length});
-    if (withAr) segs.push({lang: "ar", text: cleanTxt(x.ar.replace(/\//g, "، ")), el: x.el, n: k + 1, of: items.length});
+    segs.push({lang: "de", text: Array(reps).fill(x.de.replace(/[.!?]+$/, "")).join(". ") + ".", el: x.el, n: x.idx + 1, of: items.length, idx: x.idx});
+    if (withAr) segs.push({lang: "ar", text: cleanTxt(x.ar.replace(/\//g, "، ")), el: x.el, n: x.idx + 1, of: items.length, idx: x.idx});
   });
   try{ speechSynthesis.cancel(); }catch(e){}
-  RD.segs = segs; RD.i = 0; RD.on = true; RD.paused = false; RD.loop = loop;
+  const st = from ? segs.findIndex(g => g.idx >= from) : 0;
+  RD.segs = segs; RD.i = st > 0 ? st : 0; RD.on = true; RD.paused = false; RD.loop = loop;
+  if (RD.segs[RD.i] && RD.segs[RD.i].el) RD.segs[RD.i].el.scrollIntoView({block: "center", behavior: "smooth"});
   (async () => { try{ if (navigator.wakeLock) RD.lock = await navigator.wakeLock.request("screen"); }catch(e){} })();
   playerUI(); readLoop();
 }
@@ -2613,7 +2625,7 @@ function sunit({id, u}){
   list.forEach(([de, ar], i) => {
     const v = skVal(t, u, i), mic = h("div");
     app.append(h("div", {class: "spcard"},
-      h("div", {style: "display:flex;gap:8px;align-items:flex-start"}, h("span", {class: "stn"}, i + 1),
+      h("div", {style: "display:flex;gap:8px;align-items:flex-start"}, h("button", {class: "stn play", "aria-label": "استمع من الجملة " + (i + 1), onclick: () => startListen(S.rdReps || 3, S.rdAr !== false, !!S.rdLoop, false, i)}, i + 1),
         h("div", {style: "flex:1;min-width:0"}, h("div", {class: "de", dir: "ltr", style: "font-size:19px;font-weight:700;text-align:left"}, de), h("div", {class: "muted", style: "margin-top:4px"}, ar)),
         h("span", {title: "التقدّم"}, v >= 2 ? "✅" : v === 1 ? "🟡" : "⚪")),
       h("div", {class: "btns", style: "margin-top:8px"}, sayBtn(de), h("button", {class: "say", onclick: () => say(de, true)}, "🐢"),
