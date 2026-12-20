@@ -78,7 +78,7 @@ h2{font-size:22px;margin:28px 0 10px}
 .de{direction:ltr;unicode-bidi:isolate;font-weight:600}
 .g-der{color:var(--der)}.g-die{color:var(--die)}.g-das{color:var(--das)}.g-pl{color:var(--pl)}
 .words{display:grid;gap:6px}
-.wrow{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.wrow{display:grid;grid-template-columns:auto auto auto auto minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
 .wrow .st{font-size:13px}
 .wrow .num{font-size:13px;color:var(--muted);min-width:1.8em;text-align:center;font-weight:700}
 .wcount{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
@@ -376,6 +376,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .rbody b{display:block;margin:6px 0 6px;font-size:15px}.rbody .row{margin-bottom:6px}
 .rstage:not(.cur):not(.done) .rbody{opacity:.75}
 .rstage.cur .rbody .row{border-color:var(--navy)}
+.pron{margin-top:8px;font-size:14.5px}
+.pline{color:var(--ink)}.pline span{color:var(--muted)}.pline b{color:var(--der);font-weight:600}
+.pwhy{border:0;background:none;color:var(--der);font:inherit;font-size:13.5px;padding:4px 0;cursor:pointer;text-decoration:underline}
+.pnotes{background:var(--soft);border-radius:12px;padding:8px 10px;margin-top:4px;display:grid;gap:5px;font-size:14px;line-height:1.6}
+.pnotes .lat{font-weight:700;color:var(--ink)}
+.wrow .hold .pron{grid-column:1/-1}
+.parse{gap:8px}.pw{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start}
+.pw .pn{width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:700}
+.pw small{display:block;color:var(--muted);font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1064,7 +1073,7 @@ function wordsView(tid){
   app.append(h("h1", null, t.icon + " " + t.name),
     h("div", {class: "legend"}, h("span", null, "💙 ", h("b", {class: "de g-der"}, "der")), h("span", null, "❤️ ", h("b", {class: "de g-die"}, "die")),
       h("span", null, "💚 ", h("b", {class: "de g-das"}, "das")), h("span", null, "💜 ", h("b", {class: "de g-pl"}, "die"), " (جمع)")),
-    h("p", {class: "muted", style: "margin-top:0"}, "🔊 استمع للكلمة · 🎤 قلها بصوتك وأنا أصحّح لكَ · اضغط على رقم أي كلمة ليبدأ الاستماع منها وما بعدها."),
+    h("p", {class: "muted", style: "margin-top:0"}, "🔊 استمع للكلمة · 🎤 قلها بصوتك وأنا أصحّح لكَ · 🔍 لماذا تُنطق هكذا · اضغط على رقم أي كلمة ليبدأ الاستماع منها وما بعدها."),
     h("button", {class: "btn", style: "width:100%;margin-bottom:8px;background:var(--gold);color:#141414;font-weight:700", onclick: () => listenSheet("words", tid, t.name)}, "🎧 استمع للصفحة كلها (بدون يدين)"),
     h("button", {class: "btn main", style: "width:100%;margin-bottom:8px", onclick: () => startQuiz(ws, "speak", "🎤 انطق: " + t.name)}, "🎤 انطق كلمات الموضوع تباعًا"),
     h("div", {class: "btns", style: "margin:0 0 10px"},
@@ -1094,7 +1103,8 @@ function wordsView(tid){
       }
       const mb = hold.querySelector(".mic"); if (mb) mb.click();
     }}, "🎤");
-    list.append(h("div", {class: "wrow"}, h("button", {class: "num play", title: "استمع من هذه الكلمة", "aria-label": "استمع من الكلمة " + (wi + 1), onclick: () => startListen(S.rdReps || 3, S.rdAr !== false, !!S.rdLoop, false, wi)}, wi + 1), sayBtn(full(w)), mic, deEl(w), h("span", null, w.ar), st, hold));
+    const pb = h("button", {class: "say", "aria-label": "شرح النطق", onclick: () => { const ex = hold.querySelector(".pron"); if (ex){ ex.remove(); return; } hold.prepend(pronBox(full(w), true)); }}, "🔍");
+    list.append(h("div", {class: "wrow"}, h("button", {class: "num play", title: "استمع من هذه الكلمة", "aria-label": "استمع من الكلمة " + (wi + 1), onclick: () => startListen(S.rdReps || 3, S.rdAr !== false, !!S.rdLoop, false, wi)}, wi + 1), sayBtn(full(w)), mic, pb, deEl(w), h("span", null, w.ar), st, hold));
   });
   app.append(list);
 }
@@ -2621,8 +2631,224 @@ add("b2", "konjv", "🕰️", "Konjunktiv II في الماضي", "Wenn ich … g
 
 const LV = {a1: "A1", a2: "A2", b1: "B1", b2: "B2", c1: "C1", c2: "C2"};
 const total = tracks.reduce((s, t) => s + t.n, 0);
-return {tracks, total, LV, num};
+return {tracks, total, LV, num, V, OBJ, PL, PEO, BODY, dePres, impDu, stemOf};
 })();
+
+// ---------- 🗣️ شرح النطق: تحويل تقريبي للحروف العربية + سبب كل صوت ----------
+const PRN = {
+  sch: "s+c+h ثلاثة حروف تُنطق صوتًا واحدًا: «ش».",
+  tsch: "t+s+c+h = «تش» مثل كلمة «تشاي».",
+  chs: "chs تُنطق «كس» وليس «خس».",
+  ach: "ch بعد a / o / u / au تُنطق «خ» من الحلق.",
+  ich: "ch بعد i / e / ä / ö / ü أو بعد حرف ساكن تُنطق «ش» خفيفة جدًا، واللسان قريب من سقف الفم (ليست «خ»).",
+  ck: "ck = «ك» واحدة، والحرف المتحرّك قبلها قصير.",
+  qu: "qu = «كڤ».", pf: "pf = «پ» و«ف» معًا بسرعة.", tion: "‎-tion في الآخر = «تسيون».",
+  ng: "ng = نون تخرج من الأنف، بدون «ج» واضحة بعدها.",
+  st: "في أول الكلمة: st = «شت» و sp = «شپ».",
+  ig: "‎-ig في آخر الكلمة تُنطق «يش».",
+  ei: "ei تُنطق «آي» (وليس «إي»).", ie: "ie تُنطق «إي» طويلة، و e لا تُنطق.", eu: "eu و äu تُنطقان «أوي».", au: "au تُنطق «آو».",
+  long: "حرف متحرّك مكرّر (aa / ee / oo) أو بعده h = صوت طويل، و h نفسها لا تُنطق.",
+  er: "‎-er في آخر الكلمة تُنطق «ا» خفيفة، والراء تكاد تختفي.",
+  en: "‎-en في آخر الكلمة: حرف e يكاد يختفي، فتسمع «ن» تقريبًا.",
+  e: "e في آخر الكلمة تُنطق «ـه» خفيفة، ولا تسقط أبدًا.",
+  ss: "ß و ss = «س» قوية.",
+  dbl: "حرفان ساكنان متشابهان = الحرف المتحرّك قبلهما قصير وسريع.",
+  sz: "s قبل حرف متحرّك تُنطق «ز».",
+  fin: "b / d / g في آخر الكلمة تُنطق p / t / k (أقوى وبدون صوت).",
+  z: "z و tz = «تس» دائمًا.", w: "w = «ڤ» (الأسنان العليا على الشفة السفلى)، وليست «و».", v: "v تُنطق غالبًا «ف».",
+  j: "j = «ي».", h: "h في أول المقطع = «هـ» خفيفة.",
+  ae: "ä تُنطق مثل «إ» مفتوحة قليلًا.", oe: "ö: قل «إي» وشفتاك مستديرتان كأنك تقول «أو».", ue: "ü: قل «إي» وشفتاك مستديرتان جدًا كأنك تصفّر.",
+  g: "g دائمًا قوية مثل «ج» المصرية (جمل)، ولا تُنطق «ج» الفصحى.",
+};
+function pron(text){
+  const V = "aeiouäöüy", notes = new Map(), out = [];
+  const add = (k, w) => { if (!notes.has(k)) notes.set(k, w); };
+  for (const raw of text.split(/\s+/)){
+    const W = raw.replace(/[^A-Za-zÄÖÜäöüß-]/g, ""); if (!W) continue;
+    const w = W.toLowerCase(), n = w.length; let r = "", i = 0;
+    const isV = c => c && V.includes(c), at = (s) => w.startsWith(s, i), end = (s) => i === n - s.length && at(s);
+    while (i < n){
+      const c = w[i], nx = w[i + 1], pv = w[i - 1], first = i === 0;
+      if (c === "-"){ r += " "; i++; continue; }
+      if (at("tsch")){ r += "تش"; add("tsch", W); i += 4; continue; }
+      if (at("sch")){ r += "ش"; add("sch", W); i += 3; continue; }
+      if (at("chs")){ r += "كس"; add("chs", W); i += 3; continue; }
+      if (at("ch")){ const back = "aou".includes(pv) && !(pv === "u" && w[i - 2] === "e"); r += back ? "خ" : "ش"; add(back ? "ach" : "ich", W); i += 2; continue; }
+      if (at("ck")){ r += "ك"; add("ck", W); i += 2; continue; }
+      if (at("qu")){ r += "كڤ"; add("qu", W); i += 2; continue; }
+      if (at("pf")){ r += "پف"; add("pf", W); i += 2; continue; }
+      if (at("ph")){ r += "ف"; i += 2; continue; }
+      if (at("th")){ r += "ت"; i += 2; continue; }
+      if (at("tion")){ r += "تسيون"; add("tion", W); i += 4; continue; }
+      if (at("tz")){ r += "تس"; add("z", W); i += 2; continue; }
+      if (at("ng")){ r += "نغ"; add("ng", W); i += 2; continue; }
+      if (first && (at("st") || at("sp"))){ r += at("st") ? "شت" : "شپ"; add("st", W); i += 2; continue; }
+      if (end("ig")){ r += "يش"; add("ig", W); i += 2; continue; }
+      if (at("ei") || at("ai") || at("ey") || at("ay")){ r += first ? "آي" : "اي"; add("ei", W); i += 2; continue; }
+      if (at("ie")){ r += first ? "إي" : "ي"; add("ie", W); i += 2; continue; }
+      if (at("eu") || at("äu")){ r += first ? "أوي" : "وي"; add("eu", W); i += 2; continue; }
+      if (at("au")){ r += first ? "آو" : "او"; add("au", W); i += 2; continue; }
+      if (isV(c) && (nx === c || (nx === "h" && !isV(w[i + 2])))){
+        r += ({a: first ? "آ" : "ا", e: first ? "إي" : "ي", i: first ? "إي" : "ي", o: first ? "أو" : "و", u: first ? "أو" : "و", ä: "ي", ö: "ؤ", ü: "يو"})[c] || ""; add("long", W); i += 2; continue; }
+      if (end("er")){ r += first ? "إيا" : n <= 3 ? "يا" : "ا"; add("er", W); i += 2; continue; }
+      if (end("en") && n > 3){ r += "ن"; add("en", W); i += 2; continue; }
+      if (end("el") && n > 3){ r += "ل"; i += 2; continue; }
+      if (c === "e" && i === n - 1 && n > 1){ r += "ه"; add("e", W); i++; continue; }
+      if (at("ss") || c === "ß"){ r += "س"; add("ss", W); i += c === "ß" ? 1 : 2; continue; }
+      if (!isV(c) && nx === c){ i++; add("dbl", W); continue; }
+      if (c === "s"){ const zed = isV(nx) && (first || isV(pv) || "lnr".includes(pv)); r += zed ? "ز" : "س"; if (zed) add("sz", W); i++; continue; }
+      if (i === n - 1 && "bdg".includes(c) && n > 1){ r += {b: "پ", d: "ت", g: "ك"}[c]; add("fin", W); i++; continue; }
+      if (c === "h"){ if (first || isV(nx)){ r += "ه"; } i++; continue; }
+      if (c === "r" && i === n - 1 && isV(pv)){ r += "ا"; i++; continue; }
+      const M = {b: "ب", c: "ك", d: "د", f: "ف", g: "ج", j: "ي", k: "ك", l: "ل", m: "م", n: "ن", p: "پ", r: "ر", t: "ت", v: "ف", w: "ڤ", x: "كس", y: "ي", z: "تس"};
+      if (M[c]){ r += M[c]; if (c === "z") add("z", W); if (c === "w") add("w", W); if (c === "v") add("v", W); if (c === "j") add("j", W); if (c === "g") add("g", W); i++; continue; }
+      const VV = {a: first ? "أ" : "ا", e: first ? "إ" : "ي", i: first ? "إي" : "ي", o: first ? "أو" : "و", u: first ? "أو" : "و", ä: first ? "إ" : "ي", ö: "ؤ", ü: "يو"};
+      if (VV[c]){ r += VV[c]; if (c === "ä") add("ae", W); if (c === "ö") add("oe", W); if (c === "ü") add("ue", W); i++; continue; }
+      i++;
+    }
+    out.push(r);
+  }
+  const ORDER = ["sch", "tsch", "chs", "ach", "ich", "st", "ei", "ie", "eu", "au", "ae", "oe", "ue", "z", "w", "v", "j", "sz", "ss", "ck", "dbl", "long", "fin", "ig", "er", "en", "e", "ng", "qu", "pf", "tion", "g"];
+  return {ar: out.join(" "), notes: ORDER.filter(k => notes.has(k)).map(k => ({k, w: notes.get(k), t: PRN[k]}))};
+}
+function pronBox(de, open){
+  const p = pron(de), box = h("div", {class: "pron"});
+  const more = h("div", {class: "pnotes", hidden: !open}, ...p.notes.map(x => h("div", null, h("bdi", {class: "lat", dir: "ltr"}, x.w), " — ", x.t)));
+  box.append(h("div", {class: "pline"}, h("span", null, "🗣️ تُنطق تقريبًا: "), h("b", null, p.ar)),
+    p.notes.length ? h("button", {class: "pwhy", onclick: () => { more.hidden = !more.hidden; }}, "لماذا تُنطق هكذا؟ (" + p.notes.length + ")") : null, more);
+  return box;
+}
+
+// ---------- 🔎 تحليل الجملة: معنى كل كلمة وسبب مكانها ----------
+const FW = {
+  mehr: ["أكثر", "adv"], text: ["النص", "noun"], weißt: ["تعرف", "verb"], versuche: ["أحاول", "verb"], versuchst: ["تحاول", "verb"], versucht: ["يحاول", "verb"], versuchen: ["يحاولون / نحاول", "verb"],
+  berlin: ["برلين", "noun"], hamburg: ["هامبورغ", "noun"], kairo: ["القاهرة", "noun"], köln: ["كولونيا", "noun"], spanien: ["إسبانيا", "noun"], informatik: ["علوم الحاسوب", "noun"], medizin: ["الطب", "noun"], tennis: ["التنس", "noun"], yoga: ["اليوغا", "noun"], pizza: ["بيتزا", "noun"], orangensaft: ["عصير البرتقال", "noun"],
+  teure: ["غالٍ (بنهاية صفة)", "adj"], teuren: ["غالٍ (بنهاية صفة)", "adj"], teures: ["غالٍ (بنهاية صفة)", "adj"], mona: ["منى (اسم)", "noun"], passt: ["يناسب", "verb"], beginnt: ["يبدأ", "verb"], dauert: ["يستغرق", "verb"], welche: ["أيّ", "q"], dieses: ["هذا", "art"],
+  ich: ["أنا", "subj"], du: ["أنتَ", "subj"], er: ["هو", "subj"], sie: ["هي / هم", "subj"], es: ["هو (للمحايد) / ذلك", "subj"], wir: ["نحن", "subj"], ihr: ["أنتم", "subj"], Sie: ["حضرتك", "subj"], man: ["المرء / الناس", "subj"],
+  mich: ["إيّاي (مفعول)", "pro"], dich: ["إيّاك (مفعول)", "pro"], mir: ["لي (Dativ)", "pro"], dir: ["لك (Dativ)", "pro"], ihm: ["له (Dativ)", "pro"], uns: ["لنا / إيّانا", "pro"], euch: ["لكم", "pro"], ihnen: ["لهم", "pro"], Ihnen: ["لحضرتك", "pro"], sich: ["نفسه (انعكاسي)", "pro"],
+  der: ["الـ (مذكر)", "art"], die: ["الـ (مؤنث أو جمع)", "art"], das: ["الـ (محايد) / هذا", "art"], den: ["الـ (مذكر مفعول به)", "art"], dem: ["الـ (بعد حرف جر: Dativ)", "art"], des: ["الـ (إضافة: Genitiv)", "art"],
+  ein: ["أداة نكرة (مذكر/محايد)", "art"], eine: ["أداة نكرة (مؤنث)", "art"], einen: ["أداة نكرة (مذكر مفعول به)", "art"], einem: ["أداة نكرة (Dativ)", "art"], einer: ["أداة نكرة (مؤنث Dativ)", "art"],
+  kein: ["لا … (نفي الاسم)", "art"], keine: ["لا … (نفي الاسم)", "art"], keinen: ["لا … (نفي مفعول مذكر)", "art"],
+  mein: ["ـي (ملكي)", "poss"], meine: ["ـي (ملكي)", "poss"], meinen: ["ـي (مفعول مذكر)", "poss"], meinem: ["ـي (Dativ)", "poss"], meiner: ["ـي (Dativ مؤنث)", "poss"],
+  dein: ["ـكَ (ملكك)", "poss"], deine: ["ـكَ (ملكك)", "poss"], unser: ["ـنا", "poss"], Ihr: ["ـك (لحضرتك)", "poss"], seine: ["ـه", "poss"], seinem: ["ـه (Dativ)", "poss"], seinen: ["ـه", "poss"], ihre: ["ـها / ـهم", "poss"],
+  in: ["في / إلى", "prep"], im: ["في الـ (in + dem)", "prep"], ins: ["إلى الـ (in + das)", "prep"], an: ["على / عند", "prep"], am: ["في / عند الـ (an + dem)", "prep"], auf: ["على", "prep"], mit: ["مع / بـ", "prep"], nach: ["إلى (مدن وبلاد) / بعد", "prep"],
+  zu: ["إلى / جدًا", "prep"], zum: ["إلى الـ (zu + dem)", "prep"], zur: ["إلى الـ (zu + der)", "prep"], bei: ["عند", "prep"], beim: ["عند الـ", "prep"], aus: ["من", "prep"], von: ["من / عن", "prep"], für: ["لـ / من أجل", "prep"], um: ["في الساعة / حول", "prep"], ohne: ["بدون", "prep"], seit: ["منذ", "prep"], bis: ["حتى", "prep"], über: ["عن / فوق", "prep"], gegen: ["ضد", "prep"],
+  und: ["و", "conj"], oder: ["أو", "conj"], aber: ["لكن", "conj"], denn: ["لأنّ", "conj"], sondern: ["بل", "conj"],
+  dass: ["أنّ", "sub"], ob: ["هل (في سؤال غير مباشر)", "sub"], weil: ["لأنّ", "sub"], wenn: ["إذا / عندما", "sub"], obwohl: ["رغم أنّ", "sub"], als: ["عندما (في الماضي)", "sub"], damit: ["لكي", "sub"], bevor: ["قبل أن", "sub"], nachdem: ["بعد أن", "sub"],
+  wann: ["متى", "q"], warum: ["لماذا", "q"], wie: ["كيف", "q"], wo: ["أين", "q"], was: ["ماذا", "q"], wer: ["مَن", "q"], woher: ["من أين", "q"], wohin: ["إلى أين", "q"], welcher: ["أيّ", "q"], oft: ["غالبًا / كثيرًا", "adv"],
+  nicht: ["لا / ليس", "neg"], auch: ["أيضًا", "adv"], sehr: ["جدًا", "adv"], gern: ["بسرور / أحبّ", "adv"], schon: ["بالفعل / من قبل", "adv"], noch: ["ما زال / أيضًا", "adv"], heute: ["اليوم", "time"], morgen: ["غدًا", "time"],
+  hier: ["هنا", "adv"], da: ["هناك", "adv"], jetzt: ["الآن", "time"], immer: ["دائمًا", "adv"], bitte: ["من فضلك", "adv"], ja: ["نعم", "adv"], nein: ["لا", "adv"], früh: ["مبكرًا", "adv"], spät: ["متأخرًا", "adv"], lange: ["طويلًا", "adv"],
+  gut: ["جيدًا / جيد", "adj"], wochenende: ["نهاية الأسبوع", "noun"], jeden: ["كل", "art"], tag: ["يوم", "noun"], hause: ["البيت (nach/zu Hause)", "noun"], uhr: ["ساعة", "noun"], euro: ["يورو", "noun"], jahre: ["سنوات", "noun"], jahr: ["سنة", "noun"], alt: ["عمر / قديم", "adj"],
+  geboren: ["مولود", "part"], kostet: ["يكلّف", "verb"], heißt: ["اسمه", "verb"], gibt: ["يوجد (es gibt)", "verb"], tut: ["يفعل (tut weh = يؤلم)", "verb"], weh: ["ألم (tut weh)", "pref"], gefällt: ["يعجب", "verb"], zufrieden: ["راضٍ", "adj"],
+  schmerzen: ["آلام", "noun"], zeit: ["وقت", "noun"], geld: ["مال", "noun"], lust: ["رغبة", "noun"], wichtig: ["مهمّ", "adj"], möglich: ["ممكن", "adj"], wunder: ["عجب", "noun"], sicher: ["متأكد", "adj"], unklar: ["غير واضح", "adj"], kein_: ["", ""],
+  weiß: ["يعرف", "verb"], glaube: ["أظنّ", "verb"], sagt: ["يقول", "verb"], frage: ["يسأل / سؤال", "verb"], fragt: ["يسأل", "verb"], gehört: ["سمع", "part"], stimmt: ["صحيح", "verb"], freue: ["أفرح", "verb"], müde: ["متعب", "adj"], regnet: ["تمطر", "verb"],
+  anruf: ["الاتصال", "noun"], kam: ["جاء", "verb"], gehabt: ["كان عنده (تصريف ثالث)", "part"], gemacht: ["فعل", "part"], leute: ["الناس", "noun"], mann: ["الرجل", "noun"], frau: ["المرأة", "noun"], kind: ["الطفل", "noun"], hauptstraße: ["الشارع الرئيسي", "noun"], wohnung: ["الشقة", "noun"], monat: ["الشهر", "noun"], auto: ["السيارة", "noun"], termin: ["الموعد", "noun"], zug: ["القطار", "noun"], halb: ["نصف (قبل الساعة القادمة)", "num"], viertel: ["ربع", "num"], vor: ["قبل / إلا", "prep"], es_: ["", ""],
+};
+const AUXF = {};
+[["habe", "hast", "hat", "haben", "habt"], ["bin", "bist", "ist", "sind", "seid"], ["kann", "kannst", "können", "könnt"], ["möchte", "möchtest", "möchten", "möchtet"], ["muss", "musst", "müssen", "müsst"], ["will", "willst", "wollen", "wollt"],
+ ["würde", "würdest", "würden", "würdet"], ["werde", "wirst", "wird", "werden", "werdet"], ["hätte", "hättest", "hätten", "hättet"], ["musste", "musstest", "mussten", "musstet"], ["konnte", "konntest", "konnten", "konntet"], ["hatte", "hattest", "hatten", "hattet"],
+ ["war", "warst", "waren", "wart"], ["wäre", "wärst", "wären", "wärt"]].forEach((fs, k) => {
+  const ar = ["عنده / فعل مساعد للماضي", "يكون / فعل مساعد للماضي", "يستطيع", "يودّ", "يجب عليه", "يريد", "سيـ… لو (würde)", "سوف / يصبح", "لو كان عنده", "كان يجب عليه", "استطاع", "كان عنده (ماضٍ)", "كان", "لو كان"][k];
+  const kind = k < 2 ? "aux" : "modal"; fs.forEach(f => AUXF[f] = [ar, kind]);
+});
+let VLEX = null, NLEX = null;
+function buildLex(){
+  if (VLEX) return;
+  VLEX = {}; NLEX = {};
+  for (const v of SK.V){
+    const ar = v[6].replace("|", " "), base = v[0], pre = v[1];
+    for (let p = 0; p < 8; p++){ VLEX[SK.dePres(v, p).toLowerCase()] = [ar, "verb", pre, v]; if (pre) VLEX[(pre + SK.dePres(v, p)).toLowerCase()] = [ar + " (الفعل المنفصل ملتصقًا)", "verb", "", v]; }
+    VLEX[(pre + base).toLowerCase()] = [ar + " (المصدر)", "inf", pre, v];
+    if (pre) VLEX[(pre + "zu" + base).toLowerCase()] = [ar + " (zu + المصدر)", "inf", pre, v];
+    VLEX[v[4].toLowerCase()] = [(Array.isArray(v[7]) ? v[7][2] : v[7].replace("|", " ")) + " (تصريف ثالث للماضي)", "part", pre, v];
+    VLEX[SK.impDu(v).toLowerCase()] ||= [ar + " (أمر)", "verb", pre, v];
+  }
+  const addN = (de, ar) => { const k = de.toLowerCase(); if (!NLEX[k]) NLEX[k] = ar; };
+  for (const o of SK.OBJ) addN(o[0], o[2]);
+  for (const o of SK.PL) addN(o[0], o[2]);
+  for (const o of SK.PEO){ addN(o[0], o[2].replace(/ي$/, "")); if (o[4]) addN(o[4], o[2].replace(/ي$/, "")); }
+  for (const o of SK.BODY) addN(o[0], o[2]);
+  for (const l of LV_ORDER) if (LVD[l]) for (const w of LVD[l].W){
+    const a = w.ar.split(/[\/،]/)[0].trim();
+    for (const k of [w.de, w.pl]) if (k && k !== "-" && !k.includes(" ")) addN(k, a);
+  }
+}
+const PREFIXES = ["auf", "an", "ein", "fern", "mit", "aus", "ab", "zu", "vor", "weg", "zurück"];
+const NUMWRE = /^(null|eins?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|.*(zehn|zig|ßig|hundert|tausend)|.*und.*(zig|ßig)|erst|dritt|siebt)[a-zäöüß]*$/i;
+function wordInfo(tok){
+  buildLex();
+  const raw = tok.replace(/[^A-Za-zÄÖÜäöüß-]/g, ""), lw = raw.toLowerCase();
+  if (!raw) return null;
+  if (FW[raw]) return {w: raw, ar: FW[raw][0], t: FW[raw][1]};
+  if (AUXF[lw]) return {w: raw, ar: AUXF[lw][0], t: AUXF[lw][1]};
+  if (FW[lw] && FW[lw][0]) return {w: raw, ar: FW[lw][0], t: FW[lw][1]};
+  if (/^[A-ZÄÖÜ]/.test(raw) && NLEX[lw] && !VLEX[lw]) return {w: raw, ar: NLEX[lw], t: "noun"};
+  if (/^[A-ZÄÖÜ]/.test(raw) && NLEX[lw] && VLEX[lw] && VLEX[lw][0].includes("(أمر)")) return {w: raw, ar: NLEX[lw], t: "noun"};
+  if (VLEX[lw]) { const x = VLEX[lw]; return {w: raw, ar: x[0], t: x[1], pre: x[2], v: x[3]}; }
+  if (NLEX[lw]) return {w: raw, ar: NLEX[lw], t: /^[A-ZÄÖÜ]/.test(raw) ? "noun" : "adj"};
+  for (const sfx of ["en", "e", "es", "er", "n", "s"]) if (lw.endsWith(sfx) && NLEX[lw.slice(0, -sfx.length)]) return {w: raw, ar: NLEX[lw.slice(0, -sfx.length)] + (/^[A-ZÄÖÜ]/.test(raw) ? "" : " (بنهاية صفة)"), t: /^[A-ZÄÖÜ]/.test(raw) ? "noun" : "adj"};
+  if (NUMWRE.test(lw)) return {w: raw, ar: "رقم", t: "num"};
+  if (PREFIXES.includes(lw)) return {w: raw, ar: "جزء من فعل منفصل", t: "pref"};
+  return {w: raw, ar: /^[A-ZÄÖÜ]/.test(raw) ? "اسم" : "—", t: /^[A-ZÄÖÜ]/.test(raw) ? "noun" : "x"};
+}
+function parseSentence(de){
+  const clauses = de.replace(/[.!?…]+$/, "").split(/,\s*/);
+  const out = [];
+  clauses.forEach((cl, ci) => {
+    const toks = cl.split(/\s+/).filter(Boolean), info = toks.map(wordInfo);
+    const first = info[0] || {}, sub = first.t === "sub" || (ci > 0 && ["der", "die", "das"].includes((toks[0] || "").toLowerCase()) && info.length > 2);
+    const isFin = x => x && (x.t === "verb" || x.t === "aux" || x.t === "modal");
+    let fin = -1;
+    if (sub){ for (let i = info.length - 1; i >= 0; i--) if (isFin(info[i])){ fin = i; break; } }
+    else fin = info.findIndex(isFin);
+    const hasHelper = fin >= 0 && (info[fin].t === "aux" || info[fin].t === "modal");
+    const lastTok = (toks[toks.length - 1] || "").toLowerCase().replace(/[^a-zäöüß]/g, "");
+    if (!sub && fin >= 0 && info[fin].pre && info[fin].pre === lastTok && info.length > 1) info[info.length - 1] = {w: info[info.length - 1].w, ar: "جزء من الفعل «" + info[fin].pre + info[fin].v[0] + "»", t: "pref"};
+    const afterSub = ci > 0 && clauses[ci - 1] && wordInfo(clauses[ci - 1].split(/\s+/)[0] || "") && wordInfo(clauses[ci - 1].split(/\s+/)[0]).t === "sub";
+    info.forEach((x, i) => {
+      if (!x) return;
+      let why = "";
+      const last = i === info.length - 1;
+      if (sub && i === 0) why = (x.t === "sub" ? "«" + x.w + "» رابط يبدأ جملة فرعية، ويرسل الفعل المصرَّف إلى آخرها." : "ضمير وصل (الذي/التي) يبدأ جملة فرعية، فيذهب الفعل إلى آخرها.");
+      else if (i === fin && sub) why = "الفعل المصرَّف في آخر الجملة الفرعية بسبب «" + info[0].w + "».";
+      else if (i === fin && fin === 0 && afterSub) why = "الفعل في أول هذا الجزء لأن الجملة الفرعية قبله أخذت المكان الأول، والفعل يبقى ثانيًا.";
+      else if (i === fin && fin === 0) why = ci === 0 && !de.trim().endsWith("?") ? "الفعل في أول الجملة لأنها أمر." : "الفعل في أول الجملة لأنها سؤال جوابه نعم أو لا.";
+      else if (i === fin) why = "الفعل المصرَّف في المكان الثاني دائمًا (القاعدة الذهبية)." + (hasHelper ? " وهو فعل مساعد، فالفعل الأساسي يذهب للآخر." : "");
+      else if (i < fin && !sub){
+        if (x.t === "subj") why = "الفاعل (مَن يقوم بالفعل) في المكان الأول.";
+        else if (i === 0 && /^(das|es|dies)$/i.test(x.w)) { x.ar = "هذا / ذلك"; why = "«هذا» هنا هو الفاعل في المكان الأول."; }
+        else if (x.t === "q") why = "كلمة سؤال في البداية، فيأتي الفعل بعدها مباشرة ثم الفاعل.";
+        else if (i === 0) why = "بدأنا بهذا العنصر للتأكيد، لذلك جاء الفعل بعده ثم الفاعل.";
+        else why = "جزء من العنصر الأول في الجملة.";
+      }
+      else if (x.t === "subj" && fin >= 0 && i === fin + 1 && !sub && fin > 0) why = "الفاعل بعد الفعل لأن الجملة بدأت بعنصر آخر.";
+      else if (x.t === "subj" && fin === 0) why = "الفاعل بعد الفعل في السؤال.";
+      else if (x.t === "subj" && sub) why = "الفاعل بعد الرابط مباشرة.";
+      else if (last && x.t === "pref") why = "بادئة الفعل المنفصل: تنفصل عن الفعل وتذهب إلى آخر الجملة.";
+      else if (last && (x.t === "inf" || x.t === "part") && !sub) why = x.t === "part" ? "التصريف الثالث (الماضي) يذهب إلى آخر الجملة مع haben/sein." : "المصدر يذهب إلى آخر الجملة لأن معنا فعل مساعد في المكان الثاني.";
+      else if ((x.t === "inf" || x.t === "part") && sub) why = "الفعل الأساسي قبل الفعل المصرَّف في آخر الجملة الفرعية.";
+      else if (x.t === "art") why = /^(den|einen|keinen|meinen)$/i.test(x.w) ? "تغيّرت لأن الاسم بعدها مفعول به (Akkusativ)." : /^(dem|einem|meinem|einer|meiner)$/i.test(x.w) ? "تغيّرت لأنها بعد حرف جر يأخذ Dativ." : "أداة قبل الاسم: تبيّن جنسه.";
+      else if (x.t === "noun") why = "اسم، ويبدأ دائمًا بحرف كبير.";
+      else if (x.t === "prep") why = "حرف جر: يحدّد المكان أو الاتجاه أو الوقت، ويغيّر أداة الاسم بعده.";
+      else if (x.t === "pro") why = "ضمير مفعول به.";
+      else if (x.t === "poss") why = "ضمير ملكية قبل الاسم، ونهايته تتغيّر مثل الأداة.";
+      else if (x.t === "neg") why = "النفي: nicht تأتي غالبًا قبل الجزء المنفي أو في آخر الجملة.";
+      else if (x.t === "time") why = "ظرف زمان: في الألمانية يأتي الوقت قبل المكان.";
+      else if (x.t === "num") why = "رقم.";
+      else if (x.t === "adv" || x.t === "adj") why = "ظرف أو صفة تصف الفعل أو الاسم.";
+      else if (x.t === "conj") why = "رابط بسيط: لا يغيّر ترتيب الكلمات بعده.";
+      out.push({w: x.w, ar: x.ar, why, clause: ci});
+    });
+  });
+  return out;
+}
+function parseBox(de){
+  const box = h("div", {class: "pnotes parse", hidden: true});
+  const fill = () => { if (box.firstChild) return; parseSentence(de).forEach((x, i) => box.append(h("div", {class: "pw"},
+    h("span", {class: "pn"}, i + 1), h("div", null, h("b", {dir: "ltr", class: "lat"}, x.w), " = ", h("span", null, x.ar), x.why ? h("small", null, x.why) : null)))); };
+  const btn = h("button", {class: "pwhy", onclick: () => { fill(); box.hidden = !box.hidden; }}, "🧩 معنى كل كلمة ومكانها");
+  return h("div", null, btn, box);
+}
 
 // ===================== 🌱 نمِّ مهاراتك =====================
 const SKCAT = [
@@ -2703,7 +2929,7 @@ function sunit({id, u}){
     const v = skVal(t, u, i), mic = h("div");
     app.append(h("div", {class: "spcard"},
       h("div", {style: "display:flex;gap:8px;align-items:flex-start"}, h("button", {class: "stn play", "aria-label": "استمع من الجملة " + (i + 1), onclick: () => startListen(S.rdReps || 3, S.rdAr !== false, !!S.rdLoop, false, i)}, i + 1),
-        h("div", {style: "flex:1;min-width:0"}, h("div", {class: "de", dir: "ltr", style: "font-size:19px;font-weight:700;text-align:left"}, de), h("div", {class: "muted", style: "margin-top:4px"}, ar)),
+        h("div", {style: "flex:1;min-width:0"}, h("div", {class: "de", dir: "ltr", style: "font-size:19px;font-weight:700;text-align:left"}, de), h("div", {class: "muted", style: "margin-top:4px"}, ar), pronBox(de), parseBox(de)),
         h("span", {title: "التقدّم"}, v >= 2 ? "✅" : v === 1 ? "🟡" : "⚪")),
       h("div", {class: "btns", style: "margin-top:8px"}, sayBtn(de), h("button", {class: "say", onclick: () => say(de, true)}, "🐢"),
         h("button", {class: "say", onclick: () => { if (mic.firstChild) { mic.replaceChildren(); return; } mic.append(micBox(de, null, sc => { if (sc >= 0.75 && skVal(t, u, i) < 2){ skSet(t, u, i, true); save(); } })); }}, "🎤")),
