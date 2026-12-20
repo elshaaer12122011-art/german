@@ -2749,7 +2749,7 @@ const FW = {
   nicht: ["لا / ليس", "neg"], auch: ["أيضًا", "adv"], sehr: ["جدًا", "adv"], gern: ["بسرور / أحبّ", "adv"], schon: ["بالفعل / من قبل", "adv"], noch: ["ما زال / أيضًا", "adv"], heute: ["اليوم", "time"], morgen: ["غدًا", "time"],
   hier: ["هنا", "adv"], da: ["هناك", "adv"], jetzt: ["الآن", "time"], immer: ["دائمًا", "adv"], bitte: ["من فضلك", "adv"], ja: ["نعم", "adv"], nein: ["لا", "adv"], früh: ["مبكرًا", "adv"], spät: ["متأخرًا", "adv"], lange: ["طويلًا", "adv"],
   gut: ["جيدًا / جيد", "adj"], wochenende: ["نهاية الأسبوع", "noun"], jeden: ["كل", "art"], tag: ["يوم", "noun"], hause: ["البيت (nach/zu Hause)", "noun"], uhr: ["ساعة", "noun"], euro: ["يورو", "noun"], jahre: ["سنوات", "noun"], jahr: ["سنة", "noun"], alt: ["عمر / قديم", "adj"],
-  geboren: ["مولود", "part"], kostet: ["يكلّف", "verb"], heißt: ["اسمه", "verb"], gibt: ["يوجد (es gibt)", "verb"], tut: ["يفعل (tut weh = يؤلم)", "verb"], weh: ["ألم (tut weh)", "pref"], gefällt: ["يعجب", "verb"], zufrieden: ["راضٍ", "adj"],
+  geboren: ["مولود", "part"], kostet: ["يكلّف", "verb"], heißt: ["اسمه", "verb"], gibt: ["يوجد (es gibt)", "verb"], tut: ["يفعل (tut weh = يؤلم)", "verb"], weh: ["ألم — مع tut: «يؤلم»", "idiom"], danke: ["شكرًا", "adv"], gefällt: ["يعجب", "verb"], zufrieden: ["راضٍ", "adj"],
   schmerzen: ["آلام", "noun"], zeit: ["وقت", "noun"], geld: ["مال", "noun"], lust: ["رغبة", "noun"], wichtig: ["مهمّ", "adj"], möglich: ["ممكن", "adj"], wunder: ["عجب", "noun"], sicher: ["متأكد", "adj"], unklar: ["غير واضح", "adj"], kein_: ["", ""],
   weiß: ["يعرف", "verb"], glaube: ["أظنّ", "verb"], sagt: ["يقول", "verb"], frage: ["يسأل / سؤال", "verb"], fragt: ["يسأل", "verb"], gehört: ["سمع", "part"], stimmt: ["صحيح", "verb"], freue: ["أفرح", "verb"], müde: ["متعب", "adj"], regnet: ["تمطر", "verb"],
   anruf: ["الاتصال", "noun"], kam: ["جاء", "verb"], gehabt: ["كان عنده (تصريف ثالث)", "part"], gemacht: ["فعل", "part"], leute: ["الناس", "noun"], mann: ["الرجل", "noun"], frau: ["المرأة", "noun"], kind: ["الطفل", "noun"], hauptstraße: ["الشارع الرئيسي", "noun"], wohnung: ["الشقة", "noun"], monat: ["الشهر", "noun"], auto: ["السيارة", "noun"], termin: ["الموعد", "noun"], zug: ["القطار", "noun"], halb: ["نصف (قبل الساعة القادمة)", "num"], viertel: ["ربع", "num"], vor: ["قبل / إلا", "prep"], es_: ["", ""],
@@ -2801,7 +2801,29 @@ function wordInfo(tok){
   if (PREFIXES.includes(lw)) return {w: raw, ar: "جزء من فعل منفصل", t: "pref"};
   return {w: raw, ar: /^[A-ZÄÖÜ]/.test(raw) ? "اسم" : "—", t: /^[A-ZÄÖÜ]/.test(raw) ? "noun" : "x"};
 }
+const IDIOMS = [
+  [["wie", "geht", "es", "ihnen"], ["كيف", "يسير الحال (من gehen = يذهب، لكن هنا بمعنى «الحال»)", "ـه (الحال)", "لحضرتك"], "تعبير ثابت = «كيف حالك؟» (رسمي). حرفيًا: «كيف يسير الأمر لحضرتك؟». لذلك جاء الفعل gehen هنا بمعنى «يسير الحال» وليس «يذهب»."],
+  [["wie", "geht", "es", "dir"], ["كيف", "يسير الحال (من gehen، وليس «يذهب» هنا)", "ـه (الحال)", "لك"], "تعبير ثابت = «كيف حالك؟». حرفيًا: «كيف يسير الأمر لك؟»."],
+  [["wie", "geht's"], ["كيف", "يسير الحال (geht + es)"], "تعبير ثابت قصير = «كيف الحال؟»."],
+  [["mir", "geht", "es", "gut"], ["لي", "يسير الحال", "ـه", "جيدًا"], "تعبير ثابت = «أنا بخير». حرفيًا: «يسير الأمر لي جيدًا»."],
+  [["guten", "morgen"], ["صباح (حرفيًا: جيد)", "الصباح — بحرف كبير = اسم «الصباح»، أما morgen بحرف صغير = «غدًا»"], "تحية ثابتة = «صباح الخير». guten بنهاية ‎-en لأن أصلها «أتمنى لك صباحًا جيدًا» (مفعول به)."],
+  [["guten", "tag"], ["جيد", "يوم"], "تحية ثابتة = «نهارك سعيد»."], [["guten", "abend"], ["جيد", "مساء"], "تحية ثابتة = «مساء الخير»."],
+  [["gute", "nacht"], ["جيدة", "ليلة"], "تحية ثابتة = «تصبح على خير»."], [["es", "gibt"], ["(ضمير شكلي)", "يوجد"], "تعبير ثابت: es gibt = «يوجد»، و es هنا لا معنى لها."],
+  [["tut", "weh"], ["يفعل", "ألمًا"], "تعبير ثابت: … tut weh = «… يؤلمني»."], [["freut", "mich"], ["يُسعد", "ني"], "تعبير ثابت = «تشرّفت / يسعدني»."],
+  [["wie", "bitte"], ["كيف", "من فضلك"], "تعبير ثابت = «عفوًا، ماذا قلت؟»."], [["vielen", "dank"], ["كثيرًا", "شكر"], "تعبير ثابت = «شكرًا جزيلًا»."],
+];
 function parseSentence(de){
+  const parts = de.split(/(?<=[.!?])\s+/).filter(Boolean);
+  if (parts.length > 1) return parts.flatMap(p => parseSentence(p));
+  const lowAll = de.toLowerCase().replace(/[.!?,…]/g, "").split(/\s+/).filter(Boolean);
+  for (const [seq, ars, note] of IDIOMS){
+    for (let i = 0; i + seq.length <= lowAll.length; i++){
+      if (seq.every((w, k) => lowAll[i + k] === w)){
+        const words = de.replace(/[.!?,…]/g, "").split(/\s+/).filter(Boolean);
+        if (seq.length === lowAll.length) return words.map((w, k) => ({w, ar: ars[k], why: k === 0 ? "🔒 " + note : "جزء من التعبير الثابت.", clause: 0}));
+      }
+    }
+  }
   const clauses = de.replace(/[.!?…]+$/, "").split(/,\s*/);
   const out = [];
   clauses.forEach((cl, ci) => {
@@ -2812,7 +2834,9 @@ function parseSentence(de){
     if (sub){ for (let i = info.length - 1; i >= 0; i--) if (isFin(info[i])){ fin = i; break; } }
     else fin = info.findIndex(isFin);
     const hasHelper = fin >= 0 && (info[fin].t === "aux" || info[fin].t === "modal");
+    const subjNP = !sub && fin > 0 && info.slice(0, fin).every(t => t && ["art", "poss", "noun", "adj", "num"].includes(t.t)) && info.slice(0, fin).some(t => t.t === "noun") && !info.slice(fin + 1).some(t => t && t.t === "subj");
     const lastTok = (toks[toks.length - 1] || "").toLowerCase().replace(/[^a-zäöüß]/g, "");
+    if (!sub && fin >= 0 && fin < info.length - 1 && PREFIXES.includes(lastTok) && info[fin].t === "verb" && info[fin].pre !== lastTok && info[fin].v) info[info.length - 1] = {w: info[info.length - 1].w, ar: "جزء من الفعل «" + lastTok + info[fin].v[0] + "»", t: "pref"};
     if (!sub && fin >= 0 && info[fin].pre && info[fin].pre === lastTok && info.length > 1) info[info.length - 1] = {w: info[info.length - 1].w, ar: "جزء من الفعل «" + info[fin].pre + info[fin].v[0] + "»", t: "pref"};
     const afterSub = ci > 0 && clauses[ci - 1] && wordInfo(clauses[ci - 1].split(/\s+/)[0] || "") && wordInfo(clauses[ci - 1].split(/\s+/)[0]).t === "sub";
     info.forEach((x, i) => {
@@ -2825,7 +2849,8 @@ function parseSentence(de){
       else if (i === fin && fin === 0) why = ci === 0 && !de.trim().endsWith("?") ? "الفعل في أول الجملة لأنها أمر." : "الفعل في أول الجملة لأنها سؤال جوابه نعم أو لا.";
       else if (i === fin) why = "الفعل المصرَّف في المكان الثاني دائمًا (القاعدة الذهبية)." + (hasHelper ? " وهو فعل مساعد، فالفعل الأساسي يذهب للآخر." : "");
       else if (i < fin && !sub){
-        if (x.t === "subj") why = "الفاعل (مَن يقوم بالفعل) في المكان الأول.";
+        if (subjNP) why = i === 0 ? "بداية الفاعل (مَن أو ما يقوم بالفعل) في المكان الأول." : "جزء من الفاعل في المكان الأول.";
+        else if (x.t === "subj") why = "الفاعل (مَن يقوم بالفعل) في المكان الأول.";
         else if (i === 0 && /^(das|es|dies)$/i.test(x.w)) { x.ar = "هذا / ذلك"; why = "«هذا» هنا هو الفاعل في المكان الأول."; }
         else if (x.t === "q") why = "كلمة سؤال في البداية، فيأتي الفعل بعدها مباشرة ثم الفاعل.";
         else if (i === 0) why = "بدأنا بهذا العنصر للتأكيد، لذلك جاء الفعل بعده ثم الفاعل.";
@@ -2838,6 +2863,7 @@ function parseSentence(de){
       else if (last && (x.t === "inf" || x.t === "part") && !sub) why = x.t === "part" ? "التصريف الثالث (الماضي) يذهب إلى آخر الجملة مع haben/sein." : "المصدر يذهب إلى آخر الجملة لأن معنا فعل مساعد في المكان الثاني.";
       else if ((x.t === "inf" || x.t === "part") && sub) why = "الفعل الأساسي قبل الفعل المصرَّف في آخر الجملة الفرعية.";
       else if (x.t === "art") why = /^(den|einen|keinen|meinen)$/i.test(x.w) ? "تغيّرت لأن الاسم بعدها مفعول به (Akkusativ)." : /^(dem|einem|meinem|einer|meiner)$/i.test(x.w) ? "تغيّرت لأنها بعد حرف جر يأخذ Dativ." : "أداة قبل الاسم: تبيّن جنسه.";
+      else if (x.t === "idiom") why = "تعبير ثابت: Mein Kopf tut weh = رأسي يؤلمني (حرفيًا: رأسي يفعل ألمًا).";
       else if (x.t === "noun") why = "اسم، ويبدأ دائمًا بحرف كبير.";
       else if (x.t === "prep") why = "حرف جر: يحدّد المكان أو الاتجاه أو الوقت، ويغيّر أداة الاسم بعده.";
       else if (x.t === "pro") why = "ضمير مفعول به.";
