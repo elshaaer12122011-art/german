@@ -385,6 +385,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .parse{gap:8px}.pw{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start}
 .pw .pn{width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-size:12px;font-weight:700}
 .pw small{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+.chatlog{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
+.bub{max-width:88%;padding:10px 12px;border-radius:16px;line-height:1.55}
+.bub.bot{align-self:flex-end;background:var(--surface);border:1px solid var(--line);border-start-end-radius:4px}
+.bub.me{align-self:flex-start;background:var(--navy);color:#fff;border-start-start-radius:4px}
+.bub .de{font-size:17px;font-weight:600;text-align:left}
+.bub .bubar{color:var(--muted);font-size:14px;margin-top:4px}
+.bub.fb{align-self:stretch;max-width:100%;background:var(--gold2);border:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));font-size:14.5px;display:grid;gap:4px}
+.bub.fb s{color:var(--bad)}
+.chatbar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0;display:grid;gap:8px}
+.chatin{width:100%;box-sizing:border-box;font:inherit;font-size:17px;border-radius:14px;padding:10px;resize:vertical}
 </style>
 </head>
 <body>
@@ -821,7 +831,7 @@ function render(){
   if (typeof RD !== "undefined" && RD.on) stopReading();
   const shp = document.getElementById("sheet"); if (shp) shp.remove();
   app.replaceChildren();
-  ({home, vocab, road, alphabet, topic, lesson, grammar, keys, cards, quiz, words: wordsView, test: testIntro, exam, mock, sForm, sBrief, sp1, sp2, sp3, skills, strack, sunit, squiz, tr})[current.view](current.arg);
+  ({home, vocab, road, chat, alphabet, topic, lesson, grammar, keys, cards, quiz, words: wordsView, test: testIntro, exam, mock, sForm, sBrief, sp1, sp2, sp3, skills, strack, sunit, squiz, tr})[current.view](current.arg);
   topbar(); tabbar();
 }
 
@@ -829,7 +839,7 @@ function render(){
 const LOGO = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23ffffff%22/%3E%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2262.5%22%20height%3D%2262.5%22%20rx%3D%2215.25%22%20fill%3D%22none%22%20stroke%3D%22%23d9e2fb%22%20stroke-width%3D%221.5%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2213%22%20width%3D%229%22%20height%3D%2234%22%20rx%3D%222.5%22%20fill%3D%22%231f4fd1%22/%3E%3Crect%20x%3D%2239%22%20y%3D%2213%22%20width%3D%229%22%20height%3D%2234%22%20rx%3D%222.5%22%20fill%3D%22%231f4fd1%22/%3E%3Crect%20x%3D%2224%22%20y%3D%2226%22%20width%3D%2216%22%20height%3D%228%22%20fill%3D%22%231f4fd1%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2252%22%20width%3D%2210.7%22%20height%3D%223%22%20rx%3D%221.5%22%20fill%3D%22%231b1b1b%22/%3E%3Crect%20x%3D%2226.7%22%20y%3D%2252%22%20width%3D%2210.6%22%20height%3D%223%22%20fill%3D%22%23dd2c2c%22/%3E%3Crect%20x%3D%2237.3%22%20y%3D%2252%22%20width%3D%2210.7%22%20height%3D%223%22%20rx%3D%221.5%22%20fill%3D%22%23f2b705%22/%3E%3C/svg%3E";
 const TABS = [["home", "🏠", "اليوم"], ["vocab", "📚", "الكلمات"], ["grammar", "🧠", "القواعد"], ["skills", "💬", "الجمل"], ["exam", "🎓", "الامتحان"]];
 const TAB_OF = {home: "home", vocab: "vocab", topic: "vocab", words: "vocab", cards: "vocab", alphabet: "vocab", keys: "vocab", grammar: "grammar", lesson: "grammar",
-  skills: "skills", strack: "skills", sunit: "skills", squiz: "skills", exam: "exam", mock: "exam", sForm: "exam", sBrief: "exam", sp1: "exam", sp2: "exam", sp3: "exam", test: "home", tr: "home"};
+  skills: "skills", chat: "skills", strack: "skills", sunit: "skills", squiz: "skills", exam: "exam", mock: "exam", sForm: "exam", sBrief: "exam", sp1: "exam", sp2: "exam", sp3: "exam", test: "home", tr: "home"};
 const FOCUS = ["quiz", "cards", "squiz", "mock", "sForm", "sBrief", "sp1", "sp2", "sp3"];
 let TAB = "home";
 function goTab(t){ stopAudio(); TAB = t; stack = []; current = {view: t}; render(); window.scrollTo(0, 0); }
@@ -2850,6 +2860,201 @@ function parseBox(de){
   return h("div", null, btn, box);
 }
 
+// ===================== 💬 محادثة مع Anna =====================
+let SAMPLE = null;
+(async () => { try{ if (window.claude && window.claude.use) SAMPLE = await window.claude.use("sample"); }catch(e){ SAMPLE = null; } })();
+const CHAT_SC = [
+ {id: "kennen", icon: "👋", name: "التعارف", q: [
+  ["Hallo! Ich heiße Anna. Wie heißt du?", "مرحبًا! اسمي آنا. ما اسمك؟", "Ich heiße Ahmed.", /(ich hei(ß|ss)e|mein name ist)/i],
+  ["Woher kommst du?", "من أين أنت؟", "Ich komme aus Ägypten.", /ich komme aus/i],
+  ["Wo wohnst du jetzt?", "أين تسكن الآن؟", "Ich wohne in Riad.", /ich wohne in/i],
+  ["Wie alt bist du?", "كم عمرك؟", "Ich bin 30 Jahre alt.", /ich bin .*(jahre|alt)/i],
+  ["Was bist du von Beruf?", "ما مهنتك؟", "Ich bin Ingenieur.", /ich (bin|arbeite)/i],
+  ["Welche Sprachen sprichst du?", "ما اللغات التي تتكلمها؟", "Ich spreche Arabisch und ein bisschen Deutsch.", /ich spreche/i],
+  ["Warum lernst du Deutsch?", "لماذا تتعلم الألمانية؟", "Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.", /(weil|denn|ich (möchte|will))/i]]},
+ {id: "familie", icon: "👨‍👩‍👧", name: "العائلة", q: [
+  ["Hast du Geschwister?", "هل عندك إخوة؟", "Ja, ich habe zwei Brüder und eine Schwester.", /(ich habe|nein|ja)/i],
+  ["Bist du verheiratet?", "هل أنت متزوج؟", "Ja, ich bin verheiratet.", /ich bin|nein|ja/i],
+  ["Hast du Kinder?", "هل عندك أطفال؟", "Ja, ich habe einen Sohn.", /ich habe|keine kinder|nein|ja/i],
+  ["Wo wohnt deine Familie?", "أين تسكن عائلتك؟", "Meine Familie wohnt in Kairo.", /(meine familie|sie) wohnt/i],
+  ["Was macht dein Vater?", "ماذا يعمل والدك؟", "Mein Vater ist Lehrer.", /mein vater (ist|arbeitet)/i]]},
+ {id: "essen", icon: "🍽️", name: "في المطعم", q: [
+  ["Guten Tag! Was möchten Sie trinken?", "نهارك سعيد! ماذا تريد حضرتك أن تشرب؟", "Ich möchte einen Kaffee, bitte.", /ich (möchte|hätte gern|nehme)/i],
+  ["Und was möchten Sie essen?", "وماذا تريد أن تأكل؟", "Ich nehme die Suppe und einen Salat.", /ich (möchte|nehme|hätte gern)/i],
+  ["Essen Sie Fleisch?", "هل تأكل اللحم؟", "Ja, aber kein Schweinefleisch.", /(ja|nein|ich esse)/i],
+  ["Schmeckt es Ihnen?", "هل يعجبك الطعام؟", "Ja, es schmeckt sehr gut!", /(schmeckt|lecker|gut)/i],
+  ["Zusammen oder getrennt?", "معًا أم كلٌّ على حدة؟", "Zusammen, bitte.", /(zusammen|getrennt)/i],
+  ["Möchten Sie mit Karte zahlen?", "هل تريد الدفع بالبطاقة؟", "Ja, mit Karte, bitte.", /(karte|bar|ja|nein)/i]]},
+ {id: "einkauf", icon: "🛍️", name: "في المحل", q: [
+  ["Kann ich Ihnen helfen?", "هل أستطيع مساعدتك؟", "Ja, ich suche eine Jacke.", /ich suche|ich brauche|ich möchte/i],
+  ["Welche Größe haben Sie?", "ما مقاسك؟", "Ich habe Größe 50.", /größe|ich (habe|brauche)/i],
+  ["Welche Farbe möchten Sie?", "أيّ لون تريد؟", "Ich möchte eine schwarze Jacke.", /(schwarz|blau|weiß|rot|grün|grau|braun)/i],
+  ["Möchten Sie die Jacke anprobieren?", "هل تريد تجربة السترة؟", "Ja, gern. Wo ist die Umkleidekabine?", /(ja|nein|gern)/i],
+  ["Die Jacke kostet 89 Euro. Nehmen Sie sie?", "السترة بـ 89 يورو. هل تأخذها؟", "Ja, ich nehme sie.", /(ich nehme|zu teuer|ja|nein)/i]]},
+ {id: "alltag", icon: "⏰", name: "يومك", q: [
+  ["Wann stehst du normalerweise auf?", "متى تستيقظ عادةً؟", "Ich stehe um sechs Uhr auf.", /ich stehe .* auf/i],
+  ["Was frühstückst du?", "ماذا تتناول في الفطور؟", "Ich esse Brot mit Käse und trinke Tee.", /ich (esse|trinke|frühstücke)/i],
+  ["Wie fährst du zur Arbeit?", "كيف تذهب إلى العمل؟", "Ich fahre mit dem Auto zur Arbeit.", /ich (fahre|gehe|nehme)/i],
+  ["Was machst du am Abend?", "ماذا تفعل في المساء؟", "Am Abend lerne ich Deutsch.", /(am abend|ich)/i],
+  ["Was hast du gestern gemacht?", "ماذا فعلت أمس؟", "Gestern habe ich meine Familie besucht.", /(habe|bin) .*(t|en)\b/i]]},
+ {id: "arzt", icon: "🩺", name: "عند الطبيب", q: [
+  ["Guten Morgen! Was fehlt Ihnen?", "صباح الخير! ممّ تشكو؟", "Ich habe Kopfschmerzen und Fieber.", /ich habe|mir ist|mein .* tut weh/i],
+  ["Seit wann haben Sie die Schmerzen?", "منذ متى عندك الألم؟", "Seit zwei Tagen.", /seit/i],
+  ["Nehmen Sie Medikamente?", "هل تتناول أدوية؟", "Nein, ich nehme keine Medikamente.", /(ich nehme|nein|ja)/i],
+  ["Haben Sie Allergien?", "هل عندك حساسية؟", "Nein, ich habe keine Allergien.", /(ich habe|keine|nein|ja)/i],
+  ["Brauchen Sie eine Krankmeldung?", "هل تحتاج إلى شهادة مرضية؟", "Ja, für drei Tage, bitte.", /(ja|nein|brauche)/i]]},
+ {id: "frei", icon: "⚽", name: "الهوايات", q: [
+  ["Was machst du gern in deiner Freizeit?", "ماذا تحب أن تفعل في وقت فراغك؟", "Ich spiele gern Fußball und lese Bücher.", /ich .* gern|mein hobby/i],
+  ["Wie oft machst du Sport?", "كم مرة تمارس الرياضة؟", "Ich mache zweimal pro Woche Sport.", /(mal|nie|oft|jeden|selten)/i],
+  ["Was hast du am Wochenende vor?", "ماذا تنوي في نهاية الأسبوع؟", "Am Wochenende besuche ich meine Freunde.", /(am wochenende|ich)/i],
+  ["Siehst du gern Filme?", "هل تحب مشاهدة الأفلام؟", "Ja, ich sehe gern Actionfilme.", /(ja|nein|ich sehe)/i],
+  ["Reist du gern? Wohin?", "هل تحب السفر؟ إلى أين؟", "Ja, ich reise gern nach Deutschland.", /(reise|fahre|fliege|ja|nein)/i]]},
+];
+const ANNA = [
+  [/wie hei(ß|ss)t du|dein name/i, "Ich heiße Anna.", "اسمي آنا."], [/woher kommst du/i, "Ich komme aus Deutschland, aus Berlin.", "أنا من ألمانيا، من برلين."],
+  [/wo wohnst du/i, "Ich wohne in Berlin.", "أسكن في برلين."], [/wie alt bist du/i, "Ich bin 28 Jahre alt.", "عمري 28 سنة."],
+  [/beruf|was machst du beruflich|arbeitest du/i, "Ich bin Deutschlehrerin.", "أنا معلمة ألمانية."], [/wie geht('?s| es) (dir|ihnen)/i, "Mir geht es gut, danke! Und dir?", "أنا بخير، شكرًا! وأنت؟"],
+  [/geschwister/i, "Ich habe einen Bruder.", "عندي أخ واحد."], [/kinder/i, "Nein, ich habe keine Kinder.", "لا، ليس عندي أطفال."],
+  [/hobby|freizeit|gern/i, "Ich lese gern und ich gehe oft schwimmen.", "أحب القراءة وأذهب كثيرًا للسباحة."], [/essen|isst du/i, "Ich esse gern Pizza und Falafel!", "أحب أكل البيتزا والفلافل!"],
+  [/trinkst du/i, "Ich trinke gern Tee.", "أحب شرب الشاي."], [/sprichst du arabisch/i, "Nein, leider nicht. Aber ich möchte es lernen!", "لا، للأسف. لكني أريد أن أتعلمها!"],
+];
+function chatCheck(ans){
+  buildLex();
+  const errs = [], toks = ans.replace(/[.,!?]/g, " ").split(/\s+/).filter(Boolean), low = toks.map(t => t.toLowerCase());
+  if (/[\u0600-\u06FF]/.test(ans) && !/[a-zäöüß]/i.test(ans)) return [{why: "اكتب الإجابة بالألمانية. إذا لم تعرف الكلمة استخدم 🔤 المترجم أو اضغط «💡 مساعدة»."}];
+  const fix = (wrong, right, why) => errs.push({wrong, right, why});
+  const SEIN = {ich: "bin", du: "bist", er: "ist", sie: "ist", es: "ist", wir: "sind", ihr: "seid"}, HABEN = {ich: "habe", du: "hast", er: "hat", sie: "hat", es: "hat", wir: "haben", ihr: "habt"};
+  const P = {ich: 0, du: 1, er: 2, es: 2, wir: 4, ihr: 5};
+  for (let i = 0; i < low.length; i++){
+    const pr = low[i]; if (!(pr in P)) continue;
+    for (const j of [i + 1, i - 1]){
+      const vb = low[j]; if (!vb) continue;
+      if (["bin", "bist", "ist", "sind", "seid"].includes(vb) && SEIN[pr] && vb !== SEIN[pr]) fix(toks[j], SEIN[pr], "مع «" + toks[i] + "» نستخدم «" + SEIN[pr] + "».");
+      else if (["habe", "hast", "hat", "haben", "habt"].includes(vb) && HABEN[pr] && vb !== HABEN[pr]) fix(toks[j], HABEN[pr], "مع «" + toks[i] + "» نستخدم «" + HABEN[pr] + "».");
+      else if (VLEX[vb] && VLEX[vb][1] === "verb" && VLEX[vb][3]){
+        const right = SK.dePres(VLEX[vb][3], P[pr]);
+        if (right.toLowerCase() !== vb && !(pr === "es") && j === i + 1 || (j === i - 1 && right.toLowerCase() !== vb && i > 0 && i - 1 === j && j <= 1)) {
+          if (right.toLowerCase() !== vb) fix(toks[j], right, "تصريف الفعل مع «" + toks[i] + "» هو «" + right + "».");
+        }
+      }
+    }
+  }
+  if (/\bich habe \d+ jahre/i.test(ans)) fix("ich habe … Jahre", "ich bin … Jahre alt", "العمر في الألمانية بـ sein: Ich bin 30 Jahre alt.");
+  const T0 = low[0], T1 = low[1];
+  if (T0 && ["heute", "morgen", "gestern", "dann", "jetzt", "abends", "oft"].includes(T0) && T1 && (T1 in P || T1 === "sie")) fix(toks[0] + " " + toks[1], toks[0] + " + الفعل + " + toks[1], "إذا بدأت بالوقت فالفعل يأتي ثانيًا ثم الفاعل: Heute gehe ich …");
+  toks.forEach((t, i) => { if (i > 0 && /^[a-zäöü]/.test(t) && NLEX[t] && !VLEX[t] && !FW[t] && /^[a-zäöü]{3,}$/.test(t) && !["alt", "gut", "gern", "sehr", "hier"].includes(t)) fix(t, t[0].toUpperCase() + t.slice(1), "الاسم في الألمانية يبدأ بحرف كبير."); });
+  if (ans.trim() && /^[a-zäöü]/.test(ans.trim())) fix(toks[0], toks[0][0].toUpperCase() + toks[0].slice(1), "الجملة تبدأ بحرف كبير.");
+  const seen = new Set(); return errs.filter(e => { const k = e.wrong + e.right; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+function chat(arg){
+  const st = arg;
+  $("#title").textContent = "💬 محادثة مع Anna";
+  if (!st.sc){
+    app.append(h("h1", null, "💬 محادثة مع Anna"),
+      h("p", {class: "muted"}, SAMPLE ? "Anna شريكة محادثة ذكية: تسألك وتردّ عليك، وتصحّح أخطاءك وتشرحها بالعربي، وتستطيع أن تسألها أي سؤال." : "Anna تسألك أسئلة الموقف، وتردّ أنت بالكتابة أو بالمايك، فتصحّح أخطاءك وتعطيك إجابة نموذجية. وتستطيع أن تسألها أسئلة بسيطة عن نفسها."),
+      h("div", {class: "tip", style: "font-size:14px"}, SAMPLE ? "🤖 وضع المحادثة الذكية (Claude) مفعّل." : "📋 هذا وضع المحادثة الموجّهة. المحادثة الحرة الذكية تعمل في نسخة البرنامج داخل Claude."),
+      h("h2", null, "اختر موقفًا"));
+    const g = h("div", {class: "grid"});
+    CHAT_SC.forEach(sc => g.append(h("button", {class: "tile", onclick: () => go("chat", {sc: sc.id, log: [], k: 0, hist: []})}, h("span", {class: "ic"}, sc.icon), h("b", null, sc.name), h("small", null, sc.q.length + " أسئلة"))));
+    if (SAMPLE) g.append(h("button", {class: "tile", onclick: () => go("chat", {sc: "free", log: [], k: 0, hist: []})}, h("span", {class: "ic"}, "🗨️"), h("b", null, "محادثة حرة"), h("small", null, "عن أي موضوع")));
+    app.append(g);
+    return;
+  }
+  const sc = CHAT_SC.find(x => x.id === st.sc) || {id: "free", icon: "🗨️", name: "محادثة حرة", q: []};
+  app.append(h("h1", null, sc.icon + " " + sc.name));
+  const box = h("div", {class: "chatlog"}); app.append(box);
+  const bub = (who, de, ar, extra) => {
+    const b = h("div", {class: "bub " + who});
+    if (de) b.append(h("div", {class: "de", dir: "ltr"}, de));
+    if (ar){ const a = h("div", {class: "bubar", hidden: who === "bot" && !st.showAr}, ar); b.append(a);
+      if (who === "bot") b.append(h("div", {class: "btns", style: "margin-top:6px;gap:6px"}, sayBtn(de), h("button", {class: "say", onclick: () => { a.hidden = !a.hidden; }}, "🇸🇦"))); }
+    if (extra) b.append(extra);
+    box.append(b); return b;
+  };
+  const fbBox = (errs, corrected, note) => h("div", {class: "bub fb"},
+    errs.length ? h("b", null, "✏️ تصحيح:") : h("b", null, "✅ أحسنت! لا أخطاء واضحة."),
+    ...errs.map(e => h("div", null, e.wrong ? [h("s", {dir: "ltr"}, e.wrong), " ← ", h("b", {dir: "ltr", class: "lat"}, e.right), " · "] : null, e.why)),
+    corrected ? h("div", {style: "margin-top:6px"}, "الصحيح: ", h("b", {dir: "ltr", class: "lat"}, corrected), " ", sayBtn(corrected)) : null,
+    note ? h("div", {class: "muted", style: "margin-top:4px"}, note) : null);
+  for (const m of st.log){
+    if (m.t === "bot") bub("bot", m.de, m.ar);
+    else if (m.t === "me") bub("me", m.de);
+    else if (m.t === "fb") box.append(fbBox(m.errs, m.corrected, m.note));
+  }
+  const push = m => { st.log.push(m); };
+  const scroll = () => setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 30);
+  if (!st.log.length){
+    if (sc.q.length){ push({t: "bot", de: sc.q[0][0], ar: sc.q[0][1]}); }
+    else push({t: "bot", de: "Hallo! Ich bin Anna. Worüber möchtest du heute sprechen?", ar: "مرحبًا! أنا آنا. عن أي موضوع تريد أن نتحدث اليوم؟"});
+    render(); setTimeout(() => say(st.log[0].de), 300); return;
+  }
+  // الإدخال
+  const inp = h("textarea", {rows: 2, dir: "auto", placeholder: "اكتب ردّك بالألمانية… أو اسأل Anna", class: "chatin"});
+  const busy = h("div", {class: "muted", hidden: true}, "Anna تكتب…");
+  const send = async () => {
+    const text = inp.value.trim(); if (!text) return;
+    inp.value = ""; push({t: "me", de: text});
+    if (SAMPLE){
+      busy.hidden = false; render(); 
+      try{
+        const hist = st.log.filter(m => m.t !== "fb").slice(-14).map(m => (m.t === "bot" ? "Anna: " : "Learner: ") + m.de).join("\n");
+        const prompt = `You are Anna, a friendly German conversation partner (a German teacher from Berlin) for an Arabic-speaking MALE learner at CEFR level ${LV_NAME[LEVEL]}. Scenario: ${sc.name}.
+Conversation so far:
+${hist}
+
+Tasks for the learner's LAST message:
+1) If it is (mostly) German, find real mistakes (grammar, conjugation, word order, articles, capitalisation, word choice). Ignore missing final punctuation.
+2) If the learner asks a question (in German or Arabic), answer it helpfully.
+3) Continue the conversation naturally at level ${LV_NAME[LEVEL]}: short German reply (1–3 sentences) ending with ONE follow-up question.
+Return ONLY JSON: {"errors":[{"wrong":"…","right":"…","why_ar":"شرح قصير بالعربية الفصحى البسيطة بصيغة المذكر"}],"corrected":"the learner's full message corrected in German, or null if no mistakes or not German","answer_ar":"إذا سأل المتعلم سؤالًا فأجب هنا بالعربية مع أمثلة ألمانية، وإلا اتركه فارغًا","reply_de":"…","reply_ar":"ترجمة عربية لـ reply_de"}`;
+        const r = await SAMPLE.json(prompt, {modelTier: "default"});
+        const errs = (r.errors || []).map(e => ({wrong: e.wrong, right: e.right, why: e.why_ar || ""}));
+        push({t: "fb", errs, corrected: r.corrected || null, note: r.answer_ar || ""});
+        push({t: "bot", de: r.reply_de || "…", ar: r.reply_ar || ""});
+      }catch(e){
+        push({t: "fb", errs: [], corrected: null, note: e && e.code === "rate_limited" ? "⏳ وصلتَ إلى الحد المؤقت، انتظر قليلًا ثم أعد المحاولة." : "⚠️ لم أستطع الاتصال الآن. جرّب مرة أخرى."});
+      }
+      render(); scroll(); const lb = st.log[st.log.length - 1]; if (lb.t === "bot") say(lb.de); return;
+    }
+    // الوضع الموجّه
+    const isQ = /\?\s*$/.test(text) || /^(wie|wo|was|wann|warum|woher|wohin|wer|hast|bist|kannst|magst|sprichst|isst|trinkst)\b/i.test(text);
+    const arabicAsk = /[\u0600-\u06FF]/.test(text);
+    if (arabicAsk){
+      const r = trSearch(text.replace(/^(كيف أقول|كيف اقول|ما معنى|يعني ايه|يعني إيه)/, ""));
+      const hit = r && (r.exact[0] || (r.close[0] && r.close[0][1]));
+      push({t: "fb", errs: [], corrected: hit ? (hit.w ? full(hit.w) : hit.de) : null, note: hit ? "هذه الترجمة من قاموس الموقع. استعملها في ردّك." : "لم أجدها في القاموس. جرّب 🔤 المترجم من الأعلى."});
+    } else if (isQ && !(sc.q[st.k] && sc.q[st.k][3].test(text))){
+      const errs = chatCheck(text);
+      if (errs.length) push({t: "fb", errs, corrected: null});
+      const a = ANNA.find(([re]) => re.test(text));
+      push(a ? {t: "bot", de: a[1], ar: a[2]} : {t: "bot", de: "Gute Frage! Das weiß ich leider nicht genau. 🙂", ar: "سؤال جيد! للأسف لا أعرف الإجابة بدقة."});
+      if (sc.q[st.k]) push({t: "bot", de: sc.q[st.k][0], ar: sc.q[st.k][1]});
+    } else {
+      const q = sc.q[st.k], errs = chatCheck(text);
+      const relevant = q && q[3].test(text);
+      push({t: "fb", errs, corrected: null, note: (q ? (relevant || errs.length ? "" : "💡 ردّك لا يجيب عن السؤال تمامًا. ") + "إجابة نموذجية: " + q[2] : "")});
+      st.k++;
+      if (sc.q[st.k]) push({t: "bot", de: (relevant ? ["Super!", "Sehr gut!", "Toll!", "Aha, interessant!"][st.k % 4] + " " : "") + sc.q[st.k][0], ar: sc.q[st.k][1]});
+      else push({t: "bot", de: "Vielen Dank für das Gespräch! Du sprichst schon gut Deutsch. Tschüss!", ar: "شكرًا جزيلًا على المحادثة! أنت تتكلم الألمانية جيدًا. إلى اللقاء!"});
+      gain(errs.length ? 3 : 8); save();
+    }
+    render(); scroll(); const lb = st.log[st.log.length - 1]; if (lb.t === "bot") say(lb.de);
+  };
+  const micB = h("button", {class: "btn", onclick: () => {
+    const r = listenStart(x => { if (x.partial) inp.value = x.partial; if (x.final){ inp.value = x.final[0]; micB.textContent = "🎤"; } if (x.error){ micB.textContent = "🎤"; if (x.error !== "nospeech") toast("الميكروفون غير متاح هنا، اكتب ردّك."); } });
+    if (r === "ok") micB.textContent = "⏺️"; else toast("الميكروفون غير متاح هنا، اكتب ردّك.");
+  }}, "🎤");
+  const cur = sc.q[st.k];
+  const ended = sc.q.length && st.k >= sc.q.length;
+  app.append(busy);
+  if (ended) app.append(h("div", {class: "btns", style: "gap:8px;margin-top:10px"}, h("button", {class: "btn main", style: "flex:1", onclick: () => { current = {view: "chat", arg: {sc: sc.id, log: [], k: 0}}; render(); }}, "🔄 أعد المحادثة"), h("button", {class: "btn", style: "flex:1", onclick: back}, "موقف آخر")));
+  else app.append(h("div", {class: "chatbar"}, inp, h("div", {class: "btns", style: "gap:6px"}, micB,
+      cur ? h("button", {class: "btn", onclick: () => { inp.value = cur[2]; inp.focus(); }}, "💡 مساعدة") : null,
+      h("button", {class: "btn", onclick: () => { st.showAr = !st.showAr; render(); }}, st.showAr ? "إخفاء العربي" : "إظهار العربي"),
+      h("button", {class: "btn main", style: "flex:1", onclick: send}, "إرسال ←"))));
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send(); } });
+}
+
 // ===================== 🌱 نمِّ مهاراتك =====================
 const SKCAT = [
   ["💬 مواقف وجمل جاهز", t => /^p[abcdef]\d/.test(t.id)],
@@ -2896,6 +3101,8 @@ function skills(){
       app.append(h("details", {class: "more"}, h("summary", null, "🗓️ التاريخ (12 شهرًا) · " + d + "/" + n), ...dates.map(skRow)));
     }
   }
+  app.append(h("h2", null, "🗣️ طبّق ما تعلّمته"), h("button", {class: "go", onclick: () => go("chat", {})}, h("em", null, "💬"),
+    h("span", null, h("small", {style: "display:block;opacity:.75"}, "تسألك وتردّ عليك وتصحّح أخطاءك"), "محادثة مع Anna"), h("em", null, "←")));
 }
 function skRow(t){
   const d = skDoneT(t);
