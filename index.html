@@ -2608,6 +2608,7 @@ function vidInfo(){
 }
 const NICO = {a1: "https://learngerman.dw.com/en/beginners/c-36519789", a2: "https://learngerman.dw.com/de/c-36519687"};
 const ytUrl = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+const songQ = q => { const t = q.replace(/Deutsch lernen|Deutsch|einfach erklärt|für Anfänger|Prüfung|Tipps|Grammatik|Wortschatz|Sätze üben|Konjugation|\b[ABC][12]\b/gi, " ").replace(/\s+/g, " ").trim(); return (t ? t + " " : "") + "Lied Deutsch lernen"; };
 function openVideos(){
   const [name, arQ, deQ, k] = vidInfo();
   const link = (ic, title, sub, url) => h("a", {class: "row", href: url, target: "_blank", rel: "noopener", style: "color:inherit;text-decoration:none"},
@@ -2615,14 +2616,21 @@ function openVideos(){
   let sh = $("#sheet"); if (sh) sh.remove();
   sh = h("div", {id: "sheet", class: "sheet-bg", onclick: e => { if (e.target === sh) sh.remove(); }},
     h("div", {class: "sheet"},
-      h("div", {style: "display:flex;align-items:center;gap:8px"}, h("b", {style: "flex:1;font-size:19px"}, "🎬 فيديوهات عن: " + name), h("button", {class: "btn", onclick: () => sh.remove(), "aria-label": "قفل"}, "✕")),
-      h("p", {class: "muted", style: "margin:4px 0 10px"}, "فيديوهات تعليمية من يوتيوب ومن دويتشه فيله. اضغط على أي واحد واختر الفيديو الذي يعجبك."),
-      link("🗣️", "شرح بالعربي", "مدرّسين عرب يشرحوا " + name + " بالعربي", ytUrl(arQ)),
-      link("🇩🇪", "فيديوهات ألماني للمبتدئين", "شرح بالألماني البسيط عن " + name + " (فعّلي الترجمة CC)", ytUrl(deQ)),
+      h("div", {style: "display:flex;align-items:center;gap:8px"}, h("b", {style: "flex:1;font-size:19px"}, "🎬 فيديوهات وأغانٍ عن: " + name), h("button", {class: "btn", onclick: () => sh.remove(), "aria-label": "قفل"}, "✕")),
+      h("p", {class: "muted", style: "margin:4px 0 10px"}, "فيديوهات وأغانٍ تعليمية من يوتيوب ودويتشه فيله، وأغاني البرنامج. اضغط على أيّ خيار واختر ما يعجبك."),
+      link("🗣️", "شرح بالعربي", "مدرّسون عرب يشرحون " + name + " بالعربية", ytUrl(arQ)),
+      link("🇩🇪", "فيديوهات ألماني للمبتدئين", "شرح بالألمانية البسيطة عن " + name + " (فعّل الترجمة CC)", ytUrl(deQ)),
       k === "alphabet" ? link("📺", "DW: ابدأ بالأبجدية", "الحروف ونطقها من دويتشه فيله", "https://learngerman.dw.com/de/ab-c/c-39142095") : null,
-      NICO[LEVEL] ? link("🎞️", "Nicos Weg – كورس " + LVN() + " من DW (مجاني)", "مسلسل قصير بالألماني يعلم " + LVN() + " خطوة بخطوة، ولماذا ترجمة بلغات كثيرًا", NICO[LEVEL])
+      NICO[LEVEL] ? link("🎞️", "Nicos Weg – كورس " + LVN() + " من DW (مجاني)", "مسلسل قصير بالألمانية يعلّم " + LVN() + " خطوة بخطوة، ومعه ترجمة بلغات كثيرة", NICO[LEVEL])
         : link("🎞️", "DW Learn German (مجاني)", "كورسات وفيديوهات دويتشه فيله لكل المستويات", "https://learngerman.dw.com/"),
-      h("div", {class: "tip", style: "font-size:14px"}, "💡 شاهد على الفيديو، ثم ارجع للصفحة وسمع الكلمات أو حُلّ التمرين. هكذا ستثبت أكثر.")));
+      h("div", {class: "gsec", style: "font-size:16px;margin:14px 0 6px"}, "🎵 أغاني"),
+      h("button", {class: "row", style: "width:100%", onclick: () => { sh.remove(); const v = current && current.view, ag = current && current.arg;
+        if (v === "lesson") go("songplay", {kind: "lesson", id: ag}); else if (v === "strack") go("songplay", {kind: "track", id: ag}); else if (v === "sunit" && ag) go("songplay", {kind: "track", id: ag.id}); else go("songs"); }},
+        h("span", {class: "ic"}, "🎤"), h("div", null, (current && ["lesson", "strack", "sunit"].includes(current.view)) ? "أغنية هذه الصفحة في البرنامج" : "أغاني البرنامج لمستوى " + LVN(), h("small", null, "إيقاع وغناء للجمل مع الترديد والمعنى بالعربية")), h("span", null, "←")),
+      link("🎶", "أغاني لتعلّم " + name, "أغانٍ تعليمية بالألمانية عن هذا الموضوع من يوتيوب", ytUrl(songQ(deQ))),
+      link("🎼", "أغانٍ ألمانية سهلة لمستوى " + LVN(), "أغانٍ حقيقية بكلمات واضحة، شغّل الكلمات (Lyrics) واقرأ معها", ytUrl(LEVEL === "a1" || LEVEL === "a2" ? "einfache deutsche Lieder zum Deutschlernen " + LVN() : "deutsche Lieder mit Text Deutsch lernen " + LVN())),
+      link("🧒", "أغاني الأطفال الألمانية", "أبطأ وأسهل أغانٍ للنطق والكلمات الأساسية", ytUrl("deutsche Kinderlieder zum Mitsingen mit Text")),
+      h("div", {class: "tip", style: "font-size:14px"}, "💡 شاهد الفيديو، ثم ارجع إلى الصفحة واستمع إلى الكلمات أو حُلّ التمرين. هكذا تثبت المعلومة أكثر.")));
   document.body.append(sh);
 }
 
