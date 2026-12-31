@@ -2595,22 +2595,30 @@ function vidKey(){
 function vidInfo(){
   const v = current && current.view, a = current && current.arg, N = LVN();
   if (["strack", "sunit", "squiz"].includes(v)){ const t = SK.tracks.find(x => x.id === (typeof a === "string" ? a : a && a.id));
-    if (t) return [t.name, "تعلم اللغة الألمانية " + LV_NAME[t.lv] + " " + t.name, "Deutsch lernen " + LV_NAME[t.lv] + " Sätze üben", "t"]; }
+    if (t){ const dt = trackDe(t); return [t.name, "جمل " + t.name.replace(/^(في|عند)\s+/, "") + " بالألماني " + LV_NAME[t.lv], "Deutsch lernen " + LV_NAME[t.lv] + " " + dt, "t", dt]; } }
   if (v === "tr") return ["المترجم", "جمل ألمانية مهمة مترجمة للعربية", "Deutsch Arabisch wichtige Sätze", "general"];
   if (LEVEL === "a1"){ const k = vidKey(); return [...VIDS[k], k]; }
   const isEx = ["exam", "mock", "sForm", "sBrief", "sp1", "sp2", "sp3"].includes(v) || (v === "quiz" && a && a.items && a.items[0] && a.items[0].kind === "ex");
   if (isEx) return ["امتحان " + N, "شرح امتحان جوته " + N, "Goethe Zertifikat " + N + " Prüfung Tipps", "exam"];
   let tid = (v === "topic" || v === "words") ? a : (v === "quiz" && a && a.items && a.items[0] && a.items[0].w) ? a.items[0].w.t : (v === "cards" && a && a.queue && a.queue[0]) ? a.queue[0].w.t : null;
   const t = tid && TOPICS.find(x => x.id === tid);
-  if (t) return [t.name, "تعلم اللغة الألمانية " + N + " " + t.name, "Deutsch lernen " + N + " Wortschatz", "t"];
+  if (t){ const vq = VIDS[t.id], dt = vq ? vq[2].replace(/Deutsch lernen A1 ?/, "") : null; return [t.name, "تعلم اللغة الألمانية " + N + " " + t.name, dt ? "Deutsch lernen " + N + " " + dt : "Deutsch lernen " + N + " Wortschatz", "t", dt]; }
   if (v === "lesson"){ const l = GR.lessons.find(x => x.id === a); if (l) return [l.title, "شرح " + l.title + " اللغة الألمانية", "Deutsch " + N + " Grammatik " + l.sub.replace(/·/g, " "), "l"]; }
   return ["ألماني " + N, "تعلم اللغة الألمانية مستوى " + N, "Deutsch lernen " + N, "general"];
 }
+const TR_DE = [[/مقهى|مطعم/, "im Café bestellen"], [/سوق|محل|تسوّق|تسوق/, "einkaufen im Geschäft"], [/طبيب|صحة/, "beim Arzt"], [/عائلة/, "Familie"], [/تعارف|التحية/, "sich vorstellen Begrüßung"],
+  [/هواي/, "Hobbys Freizeit"], [/يومك|روتين/, "Tagesablauf"], [/التاريخ/, "Datum Monate"], [/Wann|أسئلة/, "W-Fragen"], [/سكن|جيران|بيت/, "Wohnung Nachbarn"], [/عمل|مقابلة/, "Arbeit Vorstellungsgespräch"],
+  [/طريق|مواصلات/, "nach dem Weg fragen Verkehrsmittel"], [/هاتف|مواعيد/, "telefonieren Termin vereinbaren"], [/حكومية|بنك/, "Amt Bank Behörde"], [/رأي/, "Meinung sagen"], [/ربط/, "Konnektoren"],
+  [/الرسمية|رسالة/, "formelle E-Mail schreiben"], [/نقاش|العرض/, "Präsentation Diskussion Redemittel"], [/أكاديمي/, "akademische Redemittel"], [/اصطلاحية/, "Redewendungen"], [/دبلوماسية|مجاملة/, "höflich diplomatisch Beruf"], [/راقي|الأسلوب/, "gehobener Stil"], [/محادثة/, "Alltagsgespräche"]];
+const TR_ID = {pres: "Präsens Verben konjugieren", ques: "Ja Nein Fragen", wq: "W-Fragen", inv: "Satzbau Inversion", kann: "Modalverb können", moech: "möchten", perf: "Perfekt", perfq: "Perfekt Fragen", muss: "Modalverb müssen", will: "Modalverb wollen", imp: "Imperativ", fut: "Futur werden", gern: "gern lieber am liebsten", prae: "Präteritum", zu: "Infinitiv mit zu", plq: "Plusquamperfekt", konj: "Konjunktiv 2", konjv: "Konjunktiv 2 Vergangenheit",
+  nobj: "Akkusativ Gegenstände", nadj: "Adjektive", npl: "Orte in der Stadt", npe: "Personen Berufe", nbo: "Körper", age: "Alter sagen", price: "Preise Zahlen", year: "Jahreszahlen", big: "große Zahlen", haus: "Wohnung Zimmer", clock: "Uhrzeit", offi: "offizielle Uhrzeit", date0: "Datum", aend: "Änderungen", dat: "Dativ", dass: "Nebensatz dass", dassp: "dass Perfekt", ob: "indirekte Frage ob", rel: "Relativsatz", wich: "wichtige Verben", obp: "ob Perfekt", obw: "Fragewörter Nebensatz"};
+function trackDe(t){ if (TR_ID[t.id]) return TR_ID[t.id]; if (/^date/.test(t.id)) return "Datum Monate"; for (const [re, q] of TR_DE) if (re.test(t.name)) return q;
+  const f = (t.units[0] || [])[0]; return f ? f[0].split(" ").slice(0, 4).join(" ") : "Sätze"; }
 const NICO = {a1: "https://learngerman.dw.com/en/beginners/c-36519789", a2: "https://learngerman.dw.com/de/c-36519687"};
 const ytUrl = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
 const songQ = q => { const t = q.replace(/Deutsch lernen|Deutsch|einfach erklärt|für Anfänger|Prüfung|Tipps|Grammatik|Wortschatz|Sätze üben|Konjugation|\b[ABC][12]\b/gi, " ").replace(/\s+/g, " ").trim(); return (t ? t + " " : "") + "Lied Deutsch lernen"; };
 function openVideos(){
-  const [name, arQ, deQ, k] = vidInfo();
+  const [name, arQ, deQ, k, dt] = vidInfo();
   const link = (ic, title, sub, url) => h("a", {class: "row", href: url, target: "_blank", rel: "noopener", style: "color:inherit;text-decoration:none"},
     h("span", {class: "ic"}, ic), h("div", null, title, h("small", null, sub)), h("span", null, "↗"));
   let sh = $("#sheet"); if (sh) sh.remove();
@@ -2627,7 +2635,7 @@ function openVideos(){
       h("button", {class: "row", style: "width:100%", onclick: () => { sh.remove(); const v = current && current.view, ag = current && current.arg;
         if (v === "lesson") go("songplay", {kind: "lesson", id: ag}); else if (v === "strack") go("songplay", {kind: "track", id: ag}); else if (v === "sunit" && ag) go("songplay", {kind: "track", id: ag.id}); else go("songs"); }},
         h("span", {class: "ic"}, "🎤"), h("div", null, (current && ["lesson", "strack", "sunit"].includes(current.view)) ? "أغنية هذه الصفحة في البرنامج" : "أغاني البرنامج لمستوى " + LVN(), h("small", null, "إيقاع وغناء للجمل مع الترديد والمعنى بالعربية")), h("span", null, "←")),
-      link("🎶", "أغاني لتعلّم " + name, "أغانٍ تعليمية بالألمانية عن هذا الموضوع من يوتيوب", ytUrl(songQ(deQ))),
+      link("🎶", "أغاني لتعلّم " + name, "أغانٍ تعليمية بالألمانية عن هذا الموضوع من يوتيوب", ytUrl(dt ? dt + " Lied Deutsch lernen" : songQ(deQ))),
       link("🎼", "أغانٍ ألمانية سهلة لمستوى " + LVN(), "أغانٍ حقيقية بكلمات واضحة، شغّل الكلمات (Lyrics) واقرأ معها", ytUrl(LEVEL === "a1" || LEVEL === "a2" ? "einfache deutsche Lieder zum Deutschlernen " + LVN() : "deutsche Lieder mit Text Deutsch lernen " + LVN())),
       link("🧒", "أغاني الأطفال الألمانية", "أبطأ وأسهل أغانٍ للنطق والكلمات الأساسية", ytUrl("deutsche Kinderlieder zum Mitsingen mit Text")),
       h("div", {class: "tip", style: "font-size:14px"}, "💡 شاهد الفيديو، ثم ارجع إلى الصفحة واستمع إلى الكلمات أو حُلّ التمرين. هكذا تثبت المعلومة أكثر.")));
