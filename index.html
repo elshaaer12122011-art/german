@@ -484,6 +484,30 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .lline .lar{font-size:15px;color:#4b5563}
 .lline.on{background:#fff6d6;box-shadow:0 0 0 2px var(--gold,#c9a227) inset;transform:scale(1.02)}
 @media (prefers-reduced-motion:reduce){.lline{transition:none}.lline.on{transform:none}}
+
+/* ---- 📰 القارئ ---- */
+.art{margin:12px 0}
+.asent{border-radius:12px;padding:8px 10px;margin:6px 0;background:var(--surface,#fff);border:1px solid var(--line,#e3e6ee)}
+.asent.on{box-shadow:0 0 0 2px var(--gold,#c9a227) inset;background:#fffbea}
+.anum{border:0;background:#eef2fb;border-radius:8px;padding:2px 8px;font-size:13px;cursor:pointer;color:#1e3a8a}
+.ade{font-size:20px;line-height:2;margin:4px 0;text-align:left}
+.aw{cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .15s}
+.aw:hover,.aw:focus{background:#fff1b8;outline:none}
+.aar{font-size:16px;color:#4b5563;margin:2px 0 4px}
+.wsh-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wsh-w{font-size:28px;color:#1e3a8a}.wsh-s{font-size:20px;line-height:1.7;text-align:left;flex:1;min-width:0}
+.wsh-row{display:flex;flex-direction:column;gap:2px;margin:10px 0;line-height:1.8;font-size:16px}
+.wsh-k{font-weight:800;font-size:14px;color:var(--gold,#a8841a)}
+.sheet{max-height:85vh;overflow:auto}
+
+/* ---- 🎧 تدريب السمع ---- */
+.hlines{margin:14px 0 30px}
+.hline{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:6px 8px;margin:6px 0;background:var(--surface,#fff);border:1px solid var(--line,#e3e6ee)}
+.hline.on{box-shadow:0 0 0 2px var(--gold,#c9a227) inset;background:#fffbea}
+.hline.spB{background:#f6f9ff}.hline.spD{background:#f3f4f6}
+.hspk{font-size:22px;flex:none;margin-top:6px}.hline>div{flex:1;min-width:0}
+.hplay{font-size:17px}
+.hline .ade,.asent .ade{text-align:left!important;text-align-last:auto}
 </style>
 </head>
 <body>
@@ -929,7 +953,7 @@ function render(){
   if (typeof RD !== "undefined" && RD.on) stopReading();
   const shp = document.getElementById("sheet"); if (shp) shp.remove();
   app.replaceChildren();
-  ({home, vocab, unit, road, chat, alphabet, topic, lesson, grammar, keys, cards, quiz, words: wordsView, test: testIntro, exam, mock, sForm, sBrief, sp1, sp2, sp3, skills, strack, sunit, squiz, tr, songs, songplay})[current.view](current.arg);
+  ({home, vocab, unit, road, chat, alphabet, topic, lesson, grammar, keys, cards, quiz, words: wordsView, test: testIntro, exam, mock, sForm, sBrief, sp1, sp2, sp3, skills, strack, sunit, squiz, tr, songs, songplay, articles, article, hoeren, hoerq})[current.view](current.arg);
   topbar(); tabbar();
 }
 
@@ -1568,6 +1592,462 @@ function songplay({kind, id}){
     h("label", {class: "muted", style: "display:flex;gap:8px;align-items:center;margin-top:6px"}, "🥁 صوت الإيقاع", vol)), lyr);
 }
 
+// ================= 📰 مقالات أصلية للقراءة (من كتابة البرنامج) =================
+const ARTICLES = {
+ a1: [
+  {id: "a1-viertel", icon: "🏘️", title: "Mein Viertel in Hamburg", type: "مدوّنة", s: [
+   ["Hallo, ich heiße Karim und ich komme aus Ägypten.", "مرحبًا، اسمي كريم وأنا من مصر."],
+   ["Seit einem Jahr wohne ich in Hamburg, im Stadtteil Altona.", "منذ سنة أسكن في هامبورغ، في حيّ ألتونا."],
+   ["Altona ist nicht groß, aber es ist sehr schön.", "ألتونا ليس كبيرًا، لكنه جميل جدًا."],
+   ["Hier wohnen viele Familien, Studenten und alte Leute.", "يسكن هنا كثير من العائلات والطلاب وكبار السن."],
+   ["Es gibt einen Supermarkt, eine Apotheke und zwei Cafés.", "يوجد سوبرماركت وصيدلية ومقهيان."],
+   ["Meine Wohnung ist klein, aber hell.", "شقتي صغيرة لكنها مضيئة."],
+   ["Der Bahnhof ist nur fünf Minuten zu Fuß.", "المحطة على بُعد خمس دقائق مشيًا فقط."],
+   ["Am Wochenende gehe ich gern an die Elbe.", "في عطلة نهاية الأسبوع أحبّ الذهاب إلى نهر الإلبه."],
+   ["Dort trinke ich einen Kaffee und sehe die Schiffe.", "هناك أشرب قهوة وأشاهد السفن."],
+   ["Ich mag mein Viertel sehr!", "أحبّ حيّي كثيرًا!"]],
+   q: [{q: "Woher kommt Karim?", o: ["aus Ägypten", "aus Hamburg", "aus Syrien"], a: 0}, {q: "Wie ist seine Wohnung?", o: ["klein, aber hell", "groß und dunkel", "alt und teuer"], a: 0}, {q: "Was macht Karim am Wochenende?", o: ["Er geht an die Elbe.", "Er arbeitet im Supermarkt.", "Er fährt nach Berlin."], a: 0}]},
+  {id: "a1-tag", icon: "⏰", title: "Mein Tag", type: "نص قصير", s: [
+   ["Ich stehe jeden Tag um sechs Uhr auf.", "أستيقظ كل يوم في الساعة السادسة."],
+   ["Zuerst dusche ich, dann frühstücke ich.", "أولًا أستحمّ، ثم أتناول الفطور."],
+   ["Zum Frühstück esse ich Brot mit Käse und trinke Tee.", "في الفطور آكل خبزًا بالجبن وأشرب الشاي."],
+   ["Um halb acht fahre ich mit dem Bus zur Arbeit.", "في السابعة والنصف أذهب بالحافلة إلى العمل."],
+   ["Ich arbeite in einem Hotel an der Rezeption.", "أعمل في فندق في الاستقبال."],
+   ["Die Arbeit ist interessant, aber manchmal anstrengend.", "العمل ممتع، لكنه متعب أحيانًا."],
+   ["Um 16 Uhr habe ich Feierabend.", "في الساعة الرابعة عصرًا ينتهي دوامي."],
+   ["Am Abend lerne ich eine Stunde Deutsch.", "في المساء أتعلّم الألمانية لمدة ساعة."],
+   ["Dann koche ich und rufe meine Familie an.", "ثم أطبخ وأتصل بعائلتي."],
+   ["Um elf Uhr gehe ich ins Bett.", "في الساعة الحادية عشرة أذهب إلى النوم."]],
+   q: [{q: "Wann steht er auf?", o: ["um sechs Uhr", "um halb acht", "um elf Uhr"], a: 0}, {q: "Wo arbeitet er?", o: ["in einem Hotel", "in einer Schule", "im Krankenhaus"], a: 0}, {q: "Was macht er am Abend?", o: ["Er lernt Deutsch.", "Er fährt Bus.", "Er frühstückt."], a: 0}]},
+  {id: "a1-mail", icon: "✉️", title: "Eine E-Mail an Lisa", type: "رسالة", s: [
+   ["Liebe Lisa,", "عزيزتي ليزا،"],
+   ["vielen Dank für deine E-Mail!", "شكرًا جزيلًا على رسالتك!"],
+   ["Mir geht es gut. Ich habe jetzt einen Deutschkurs.", "أنا بخير. عندي الآن دورة ألمانية."],
+   ["Der Kurs ist am Montag und am Mittwoch von 9 bis 12 Uhr.", "الدورة يوم الاثنين ويوم الأربعاء من الساعة 9 إلى 12."],
+   ["Meine Lehrerin heißt Frau Becker. Sie ist sehr nett.", "معلّمتي اسمها السيدة بيكر. هي لطيفة جدًا."],
+   ["In meinem Kurs sind zwölf Leute aus acht Ländern.", "في دورتي اثنا عشر شخصًا من ثماني دول."],
+   ["Am Samstag habe ich Geburtstag.", "يوم السبت عيد ميلادي."],
+   ["Ich mache eine kleine Party. Hast du Zeit?", "سأقيم حفلة صغيرة. هل عندك وقت؟"],
+   ["Die Party beginnt um 19 Uhr bei mir.", "تبدأ الحفلة في الساعة السابعة مساءً عندي."],
+   ["Viele Grüße, Omar", "تحياتي، عمر"]],
+   q: [{q: "Wann ist der Deutschkurs?", o: ["Montag und Mittwoch", "Samstag", "jeden Tag"], a: 0}, {q: "Wie ist Frau Becker?", o: ["sehr nett", "streng", "neu"], a: 0}, {q: "Warum schreibt Omar?", o: ["Er lädt Lisa zur Party ein.", "Er ist krank.", "Er sucht eine Wohnung."], a: 0}]},
+  {id: "a1-anzeige", icon: "🏠", title: "Wohnung zu vermieten", type: "إعلان", s: [
+   ["Schöne Wohnung in Köln-Ehrenfeld zu vermieten!", "شقة جميلة للإيجار في كولونيا-إيرنفيلد!"],
+   ["Die Wohnung hat zwei Zimmer, eine Küche und ein Bad.", "الشقة فيها غرفتان ومطبخ وحمّام."],
+   ["Sie ist 55 Quadratmeter groß und liegt im dritten Stock.", "مساحتها 55 مترًا مربعًا وتقع في الطابق الثالث."],
+   ["Es gibt einen Balkon, aber keinen Aufzug.", "يوجد شرفة، لكن لا يوجد مصعد."],
+   ["Die Miete ist 680 Euro pro Monat.", "الإيجار 680 يورو في الشهر."],
+   ["Die Wohnung ist ab dem 1. März frei.", "الشقة متاحة ابتداءً من الأول من مارس."],
+   ["Ein Supermarkt und eine U-Bahn-Station sind ganz in der Nähe.", "يوجد سوبرماركت ومحطة مترو قريبان جدًا."],
+   ["Haustiere sind leider nicht erlaubt.", "الحيوانات الأليفة للأسف غير مسموح بها."],
+   ["Interesse? Rufen Sie uns an: 0221 456 789.", "هل أنت مهتم؟ اتصل بنا: 0221 456 789."]],
+   q: [{q: "Wie viele Zimmer hat die Wohnung?", o: ["zwei", "drei", "eins"], a: 0}, {q: "Was gibt es nicht?", o: ["einen Aufzug", "einen Balkon", "ein Bad"], a: 0}, {q: "Wie viel kostet die Wohnung?", o: ["680 Euro pro Monat", "55 Euro", "1000 Euro"], a: 0}]},
+  {id: "a1-familie", icon: "👨‍👩‍👧", title: "Meine Familie", type: "نص قصير", s: [
+   ["Ich möchte meine Familie vorstellen.", "أودّ أن أعرّف بعائلتي."],
+   ["Mein Vater heißt Ali. Er ist 58 Jahre alt und Lehrer.", "أبي اسمه علي. عمره 58 سنة وهو معلّم."],
+   ["Meine Mutter heißt Fatma. Sie arbeitet als Ärztin.", "أمي اسمها فاطمة. تعمل طبيبة."],
+   ["Ich habe einen Bruder und eine Schwester.", "عندي أخ وأخت."],
+   ["Mein Bruder ist groß und lustig. Er spielt gern Fußball.", "أخي طويل ومرح. يحبّ لعب كرة القدم."],
+   ["Meine Schwester ist klein und hat lange, schwarze Haare.", "أختي قصيرة وشعرها أسود طويل."],
+   ["Sie geht noch zur Schule.", "ما زالت تذهب إلى المدرسة."],
+   ["Meine Großeltern wohnen auf dem Land.", "جدّي وجدّتي يسكنان في الريف."],
+   ["Am Freitag essen wir alle zusammen.", "يوم الجمعة نأكل جميعًا معًا."]],
+   q: [{q: "Was ist der Vater von Beruf?", o: ["Lehrer", "Arzt", "Koch"], a: 0}, {q: "Wie ist der Bruder?", o: ["groß und lustig", "klein und ruhig", "alt und streng"], a: 0}, {q: "Wo wohnen die Großeltern?", o: ["auf dem Land", "in der Stadt", "in Berlin"], a: 0}]},
+  {id: "a1-wochenende", icon: "🌞", title: "Ein schönes Wochenende", type: "مدوّنة", s: [
+   ["Am Samstag war das Wetter sehr schön.", "يوم السبت كان الطقس جميلًا جدًا."],
+   ["Die Sonne hat geschienen und es war warm.", "كانت الشمس مشرقة وكان الجو دافئًا."],
+   ["Am Vormittag bin ich mit meinem Freund in den Park gegangen.", "قبل الظهر ذهبتُ مع صديقي إلى الحديقة."],
+   ["Wir haben Fußball gespielt und Eis gegessen.", "لعبنا كرة القدم وأكلنا المثلجات."],
+   ["Am Nachmittag habe ich meine Tante besucht.", "بعد الظهر زرتُ خالتي."],
+   ["Sie hat einen Kuchen gebacken. Er war lecker!", "خبزتْ كعكة. كانت لذيذة!"],
+   ["Am Sonntag hat es geregnet.", "يوم الأحد أمطرت."],
+   ["Ich bin zu Hause geblieben und habe einen Film gesehen.", "بقيتُ في البيت وشاهدتُ فيلمًا."],
+   ["Das Wochenende war super!", "كانت عطلة نهاية الأسبوع رائعة!"]],
+   q: [{q: "Wie war das Wetter am Samstag?", o: ["sehr schön", "kalt", "regnerisch"], a: 0}, {q: "Wen hat er am Nachmittag besucht?", o: ["seine Tante", "seinen Lehrer", "seinen Bruder"], a: 0}, {q: "Was hat er am Sonntag gemacht?", o: ["Er hat einen Film gesehen.", "Er hat Fußball gespielt.", "Er ist geschwommen."], a: 0}]},
+ ],
+ a2: [
+  {id: "a2-umzug", icon: "📦", title: "Endlich eine neue Wohnung!", type: "مدوّنة", s: [
+   ["Letzten Monat bin ich endlich umgezogen.", "في الشهر الماضي انتقلتُ أخيرًا إلى سكن جديد."],
+   ["Meine alte Wohnung war zu klein und zu laut, weil sie direkt an einer Hauptstraße lag.", "كانت شقتي القديمة صغيرة جدًا وصاخبة جدًا، لأنها كانت مباشرة على شارع رئيسي."],
+   ["Die neue Wohnung ist zwar etwas teurer, aber viel ruhiger.", "الشقة الجديدة صحيح أنها أغلى قليلًا، لكنها أهدأ بكثير."],
+   ["Sie liegt in einer kleinen Straße mit vielen Bäumen.", "تقع في شارع صغير فيه أشجار كثيرة."],
+   ["Am Umzugstag haben mir drei Freunde geholfen.", "في يوم الانتقال ساعدني ثلاثة أصدقاء."],
+   ["Wir haben die Möbel in einen Transporter gestellt und sind quer durch die Stadt gefahren.", "وضعنا الأثاث في شاحنة صغيرة وعبرنا المدينة."],
+   ["Das Sofa war so schwer, dass wir es fast nicht in den vierten Stock tragen konnten.", "كانت الأريكة ثقيلة لدرجة أننا كدنا لا نستطيع حملها إلى الطابق الرابع."],
+   ["Danach habe ich für alle Pizza bestellt.", "بعد ذلك طلبتُ بيتزا للجميع."],
+   ["Meine Nachbarn sind sehr freundlich.", "جيراني ودودون جدًا."],
+   ["Die Frau von nebenan hat mir sogar einen Kuchen gebracht!", "حتى إن جارتي أحضرت لي كعكة!"]],
+   q: [{q: "Warum ist er umgezogen?", o: ["Die alte Wohnung war klein und laut.", "Er hat einen neuen Job.", "Die Miete war zu billig."], a: 0}, {q: "Wer hat ihm geholfen?", o: ["drei Freunde", "seine Eltern", "eine Firma"], a: 0}, {q: "Was hat die Nachbarin gebracht?", o: ["einen Kuchen", "Pizza", "Blumen"], a: 0}]},
+  {id: "a2-arzt", icon: "🩺", title: "Ein Tag beim Arzt", type: "قصة", s: [
+   ["Gestern bin ich mit starken Kopfschmerzen aufgewacht.", "أمس استيقظتُ بصداع شديد."],
+   ["Außerdem hatte ich Fieber und mein Hals hat wehgetan.", "إضافة إلى ذلك كانت عندي حمّى وكان حلقي يؤلمني."],
+   ["Deshalb habe ich sofort in der Praxis angerufen.", "لذلك اتصلتُ بالعيادة فورًا."],
+   ["Die Sprechstundenhilfe hat gesagt, dass ich um zehn Uhr kommen kann.", "قالت مساعدة الطبيب إنني أستطيع المجيء في الساعة العاشرة."],
+   ["Im Wartezimmer saßen schon viele Patienten.", "في غرفة الانتظار كان يجلس كثير من المرضى."],
+   ["Nach einer Stunde hat mich die Ärztin untersucht.", "بعد ساعة فحصتني الطبيبة."],
+   ["Sie hat gesagt, dass ich eine Grippe habe.", "قالت إن عندي إنفلونزا."],
+   ["Ich soll drei Tage im Bett bleiben und viel Tee trinken.", "يجب أن أبقى في السرير ثلاثة أيام وأشرب كثيرًا من الشاي."],
+   ["Sie hat mir auch eine Krankmeldung für meinen Chef gegeben.", "وأعطتني أيضًا شهادة مرضية لمديري."],
+   ["Heute geht es mir schon ein bisschen besser.", "اليوم أنا أفضل قليلًا."]],
+   q: [{q: "Was hatte er?", o: ["eine Grippe", "einen Unfall", "Zahnschmerzen"], a: 0}, {q: "Wie lange soll er im Bett bleiben?", o: ["drei Tage", "eine Woche", "einen Tag"], a: 0}, {q: "Was hat er für seinen Chef bekommen?", o: ["eine Krankmeldung", "ein Rezept", "einen Termin"], a: 0}]},
+  {id: "a2-reise", icon: "✈️", title: "Urlaub am Meer", type: "مدوّنة", s: [
+   ["Im Sommer war ich zwei Wochen mit meiner Familie in Spanien.", "في الصيف كنتُ أسبوعين مع عائلتي في إسبانيا."],
+   ["Wir haben in einem kleinen Hotel direkt am Strand gewohnt.", "أقمنا في فندق صغير مباشرة على الشاطئ."],
+   ["Jeden Morgen sind wir früh aufgestanden, weil es mittags zu heiß war.", "كنا نستيقظ مبكرًا كل صباح، لأن الجو كان حارًا جدًا عند الظهر."],
+   ["Die Kinder haben den ganzen Tag im Meer gebadet.", "سبح الأطفال في البحر طوال اليوم."],
+   ["Am Abend haben wir in kleinen Restaurants gegessen.", "في المساء أكلنا في مطاعم صغيرة."],
+   ["Das Essen war billiger und leckerer als in Deutschland.", "كان الطعام أرخص وألذّ منه في ألمانيا."],
+   ["Einmal haben wir einen Ausflug in die Berge gemacht.", "مرة قمنا برحلة إلى الجبال."],
+   ["Die Aussicht war wunderschön, aber die Straße war sehr eng.", "كان المنظر رائعًا، لكن الطريق كان ضيقًا جدًا."],
+   ["Leider ist der Urlaub viel zu schnell vorbeigegangen.", "للأسف انتهت العطلة بسرعة كبيرة."],
+   ["Nächstes Jahr möchten wir wieder hinfahren.", "في العام القادم نودّ أن نذهب إلى هناك مرة أخرى."]],
+   q: [{q: "Wo haben sie gewohnt?", o: ["in einem Hotel am Strand", "bei Freunden", "in den Bergen"], a: 0}, {q: "Warum sind sie früh aufgestanden?", o: ["Mittags war es zu heiß.", "Die Kinder waren laut.", "Sie mussten arbeiten."], a: 0}, {q: "Wie war das Essen?", o: ["billiger und leckerer", "teurer", "nicht gut"], a: 0}]},
+  {id: "a2-forum", icon: "💬", title: "Forum: Wie lerne ich am besten Deutsch?", type: "منتدى", s: [
+   ["Hallo zusammen! Ich lerne seit sechs Monaten Deutsch, aber das Sprechen ist für mich immer noch schwer.", "مرحبًا بالجميع! أتعلّم الألمانية منذ ستة أشهر، لكن الكلام ما زال صعبًا عليّ."],
+   ["Habt ihr Tipps für mich? – Samir", "هل عندكم نصائح لي؟ – سمير"],
+   ["Hallo Samir! Du solltest jeden Tag ein bisschen sprechen, auch wenn du Fehler machst.", "مرحبًا سمير! ينبغي أن تتكلّم قليلًا كل يوم، حتى لو أخطأت."],
+   ["Ich habe zum Beispiel einen Tandempartner gefunden.", "أنا مثلًا وجدتُ شريك تبادل لغوي."],
+   ["Wir treffen uns jede Woche im Café und sprechen eine Stunde Deutsch und eine Stunde Arabisch. – Julia", "نلتقي كل أسبوع في المقهى ونتكلّم ساعة بالألمانية وساعة بالعربية. – يوليا"],
+   ["An deiner Stelle würde ich deutsche Serien mit Untertiteln sehen.", "لو كنتُ مكانك لشاهدتُ مسلسلات ألمانية مع ترجمة."],
+   ["So lernt man viele Wörter, die man im Alltag braucht. – Tom", "هكذا يتعلّم المرء كلمات كثيرة يحتاجها في الحياة اليومية. – توم"],
+   ["Vielen Dank für eure Tipps! Ich probiere das sofort aus. – Samir", "شكرًا جزيلًا على نصائحكم! سأجرّب ذلك فورًا. – سمير"]],
+   q: [{q: "Was ist für Samir schwer?", o: ["das Sprechen", "das Lesen", "das Schreiben"], a: 0}, {q: "Was macht Julia?", o: ["Sie hat einen Tandempartner.", "Sie sieht Serien.", "Sie geht in einen Kurs."], a: 0}, {q: "Was empfiehlt Tom?", o: ["Serien mit Untertiteln sehen", "Bücher lesen", "Radio hören"], a: 0}]},
+ ],
+ b1: [
+  {id: "b1-homeoffice", icon: "💻", title: "Homeoffice: Fluch oder Segen?", type: "مقالة رأي", s: [
+   ["Seit einigen Jahren arbeiten immer mehr Menschen von zu Hause aus.", "منذ بضع سنوات يعمل عدد متزايد من الناس من البيت."],
+   ["Viele Arbeitnehmer finden das praktisch, weil sie keine Zeit mehr im Stau verlieren.", "يرى كثير من الموظفين ذلك عمليًا، لأنهم لم يعودوا يضيّعون الوقت في الزحام."],
+   ["Außerdem können sie ihren Tag freier planen und mehr Zeit mit der Familie verbringen.", "إضافة إلى ذلك يستطيعون تنظيم يومهم بحرية أكبر وقضاء وقت أطول مع العائلة."],
+   ["Andererseits fühlen sich manche Menschen im Homeoffice einsam.", "ومن ناحية أخرى يشعر بعض الناس بالوحدة في العمل من البيت."],
+   ["Ihnen fehlen die Gespräche mit den Kollegen in der Kaffeepause.", "تنقصهم الأحاديث مع الزملاء في استراحة القهوة."],
+   ["Ein weiteres Problem ist, dass Arbeit und Freizeit nicht mehr klar getrennt sind.", "ومشكلة أخرى هي أن العمل ووقت الفراغ لم يعودا منفصلين بوضوح."],
+   ["Wer zu Hause arbeitet, liest oft auch abends noch E-Mails.", "من يعمل في البيت كثيرًا ما يقرأ الرسائل حتى في المساء."],
+   ["Experten empfehlen deshalb feste Arbeitszeiten und einen eigenen Arbeitsplatz in der Wohnung.", "لذلك يوصي الخبراء بأوقات عمل ثابتة ومكان عمل خاص في الشقة."],
+   ["Meiner Meinung nach ist eine Mischung die beste Lösung: zwei Tage zu Hause und drei Tage im Büro.", "برأيي أن المزج هو أفضل حلّ: يومان في البيت وثلاثة أيام في المكتب."]],
+   q: [{q: "Was ist ein Vorteil des Homeoffice?", o: ["Man verliert keine Zeit im Stau.", "Man trifft mehr Kollegen.", "Man arbeitet weniger."], a: 0}, {q: "Was ist ein Nachteil?", o: ["Manche fühlen sich einsam.", "Es ist zu teuer.", "Man hat keinen Computer."], a: 0}, {q: "Was ist die Meinung des Autors?", o: ["Eine Mischung ist am besten.", "Nur Homeoffice ist gut.", "Nur Büro ist gut."], a: 0}]},
+  {id: "b1-ehrenamt", icon: "🤝", title: "Ehrenamtlich helfen: Ein Interview", type: "مقابلة", s: [
+   ["Frau Schulz, Sie arbeiten seit zehn Jahren ehrenamtlich. Was machen Sie genau?", "سيدة شولتس، أنتِ تعملين تطوّعًا منذ عشر سنوات. ماذا تفعلين بالضبط؟"],
+   ["Ich helfe zweimal pro Woche in einer Hausaufgabenhilfe für Kinder, deren Eltern wenig Deutsch sprechen.", "أساعد مرتين في الأسبوع في مركز لمساعدة الأطفال في الواجبات، أطفال لا يتكلّم آباؤهم الألمانية جيدًا."],
+   ["Warum haben Sie damit angefangen?", "لماذا بدأتِ في ذلك؟"],
+   ["Nachdem ich in Rente gegangen war, hatte ich plötzlich viel Zeit.", "بعد أن تقاعدتُ صار عندي فجأة وقت كثير."],
+   ["Ich wollte etwas Sinnvolles tun, statt nur zu Hause zu sitzen.", "أردتُ أن أفعل شيئًا مفيدًا بدلًا من الجلوس في البيت فقط."],
+   ["Was gefällt Ihnen am meisten?", "ما الذي يعجبك أكثر؟"],
+   ["Wenn ein Kind eine gute Note nach Hause bringt, freue ich mich genauso wie seine Eltern.", "عندما يُحضر طفل درجة جيدة إلى البيت، أفرح تمامًا مثل والديه."],
+   ["Würden Sie anderen Menschen ein Ehrenamt empfehlen?", "هل توصين الآخرين بالعمل التطوّعي؟"],
+   ["Auf jeden Fall! Man bekommt so viel zurück, und man lernt immer neue Menschen kennen.", "بالتأكيد! يحصل المرء على الكثير في المقابل، ويتعرّف دائمًا على أناس جدد."]],
+   q: [{q: "Was macht Frau Schulz?", o: ["Sie hilft Kindern bei den Hausaufgaben.", "Sie arbeitet in einem Krankenhaus.", "Sie unterrichtet Erwachsene."], a: 0}, {q: "Warum hat sie angefangen?", o: ["Sie hatte nach der Rente viel Zeit.", "Sie brauchte Geld.", "Ihre Kinder haben es gewünscht."], a: 0}, {q: "Was freut sie am meisten?", o: ["gute Noten der Kinder", "das Geld", "die Pausen"], a: 0}]},
+  {id: "b1-beschwerde", icon: "📝", title: "Beschwerde an ein Hotel", type: "رسالة رسمية", s: [
+   ["Sehr geehrte Damen und Herren,", "حضرات السيدات والسادة المحترمين،"],
+   ["vom 3. bis 7. Mai habe ich in Ihrem Hotel ein Doppelzimmer mit Meerblick gebucht.", "من 3 إلى 7 مايو حجزتُ في فندقكم غرفة مزدوجة تطلّ على البحر."],
+   ["Leider muss ich mich über mehrere Dinge beschweren.", "للأسف يجب أن أشتكي من عدة أمور."],
+   ["Erstens hatte unser Zimmer keinen Meerblick, sondern einen Blick auf den Parkplatz.", "أولًا، لم تكن غرفتنا تطلّ على البحر، بل على موقف السيارات."],
+   ["Zweitens funktionierte die Klimaanlage nicht, obwohl wir die Rezeption dreimal informiert haben.", "ثانيًا، لم يكن المكيّف يعمل، رغم أننا أبلغنا الاستقبال ثلاث مرات."],
+   ["Außerdem war das Frühstück jeden Tag schon um neun Uhr fast leer.", "إضافة إلى ذلك كان الفطور كل يوم شبه فارغ في الساعة التاسعة."],
+   ["Ich bin sehr enttäuscht, weil wir für dieses Zimmer extra bezahlt haben.", "أنا خائب الأمل جدًا، لأننا دفعنا مبلغًا إضافيًا مقابل هذه الغرفة."],
+   ["Deshalb bitte ich Sie, mir einen Teil des Preises zurückzuerstatten.", "لذلك أرجو منكم أن تعيدوا إليّ جزءًا من السعر."],
+   ["Ich freue mich auf Ihre baldige Antwort.", "أنتظر ردّكم القريب."],
+   ["Mit freundlichen Grüßen, Hassan Nour", "مع أطيب التحيات، حسن نور"]],
+   q: [{q: "Was war das erste Problem?", o: ["kein Meerblick", "kein WLAN", "zu laut"], a: 0}, {q: "Was funktionierte nicht?", o: ["die Klimaanlage", "der Aufzug", "die Dusche"], a: 0}, {q: "Was möchte Herr Nour?", o: ["einen Teil des Geldes zurück", "ein neues Zimmer", "einen Gutschein"], a: 0}]},
+ ],
+ b2: [
+  {id: "b2-digital", icon: "📱", title: "Digitale Entgiftung: Ein Selbstversuch", type: "مقالة", s: [
+   ["Durchschnittlich schauen wir über 80 Mal am Tag auf unser Smartphone.", "في المتوسط ننظر إلى هاتفنا أكثر من 80 مرة في اليوم."],
+   ["Um herauszufinden, wie abhängig ich tatsächlich bin, habe ich eine Woche lang komplett auf mein Handy verzichtet.", "لكي أعرف مدى تعلّقي الفعلي، استغنيتُ عن هاتفي تمامًا لمدة أسبوع."],
+   ["Die ersten beiden Tage waren erstaunlich schwierig.", "كان اليومان الأولان صعبين بشكل مدهش."],
+   ["Ständig griff ich in meine Tasche, obwohl das Gerät zu Hause in einer Schublade lag.", "كنتُ أمدّ يدي إلى جيبي باستمرار، مع أن الجهاز كان في درج في البيت."],
+   ["Ab dem dritten Tag stellte sich jedoch eine überraschende Ruhe ein.", "لكن ابتداءً من اليوم الثالث حلّ هدوء مفاجئ."],
+   ["Ich las wieder Bücher, führte längere Gespräche und schlief deutlich besser.", "عدتُ إلى قراءة الكتب، وأجريتُ أحاديث أطول، ونمتُ أفضل بوضوح."],
+   ["Allerdings brachte der Verzicht auch praktische Nachteile mit sich.", "غير أن الاستغناء جلب معه أيضًا سلبيات عملية."],
+   ["Ohne Navigations-App habe ich mich zweimal verlaufen, und ein wichtiger Termin wäre beinahe geplatzt.", "بدون تطبيق الملاحة ضللتُ الطريق مرتين، وكاد موعد مهم أن يُلغى."],
+   ["Mein Fazit: Ein völliger Verzicht ist im Alltag kaum realistisch, bewusste handyfreie Zeiten sind jedoch ein echter Gewinn.", "خلاصتي: الاستغناء الكامل يكاد يكون غير واقعي في الحياة اليومية، لكن الأوقات الواعية بدون هاتف مكسب حقيقي."]],
+   q: [{q: "Wie lange hat der Autor auf das Handy verzichtet?", o: ["eine Woche", "einen Monat", "zwei Tage"], a: 0}, {q: "Was passierte ab dem dritten Tag?", o: ["Er wurde ruhiger.", "Er wurde krank.", "Er kaufte ein neues Handy."], a: 0}, {q: "Was ist sein Fazit?", o: ["Bewusste handyfreie Zeiten sind sinnvoll.", "Man braucht kein Handy.", "Das Handy ist ungefährlich."], a: 0}]},
+  {id: "b2-stadt", icon: "🌆", title: "Stadt oder Land? Eine Debatte", type: "مقالة نقاش", s: [
+   ["Die Frage, ob man besser in der Stadt oder auf dem Land lebt, wird seit Jahrzehnten diskutiert.", "سؤال هل العيش في المدينة أفضل أم في الريف يُناقش منذ عقود."],
+   ["Befürworter des Stadtlebens verweisen auf das vielfältige kulturelle Angebot und die guten Verkehrsverbindungen.", "يشير مؤيّدو حياة المدينة إلى العرض الثقافي المتنوع ووسائل المواصلات الجيدة."],
+   ["Zudem sind die Karrierechancen in Großstädten erheblich besser.", "إضافة إلى ذلك فإن فرص العمل في المدن الكبيرة أفضل بكثير."],
+   ["Kritiker hingegen bemängeln die hohen Mieten, den Lärm und die schlechte Luft.", "أما المنتقدون فيعيبون الإيجارات المرتفعة والضوضاء والهواء الملوّث."],
+   ["Auf dem Land dagegen genießt man Ruhe, Natur und eine engere Nachbarschaft.", "أما في الريف فيستمتع المرء بالهدوء والطبيعة وجيرة أوثق."],
+   ["Dafür muss man oft weite Strecken zur Arbeit, zum Arzt oder zum Einkaufen zurücklegen.", "لكن في المقابل يجب كثيرًا قطع مسافات طويلة إلى العمل أو الطبيب أو التسوّق."],
+   ["Durch das Homeoffice hat sich die Situation in den letzten Jahren allerdings verändert.", "غير أن العمل من البيت غيّر الوضع في السنوات الأخيرة."],
+   ["Immer mehr junge Familien ziehen aufs Land, ohne ihren Job in der Stadt aufgeben zu müssen.", "تنتقل أسر شابة كثيرة إلى الريف دون أن تضطر إلى ترك عملها في المدينة."]],
+   q: [{q: "Was ist ein Argument für die Stadt?", o: ["bessere Karrierechancen", "mehr Ruhe", "niedrige Mieten"], a: 0}, {q: "Was ist ein Nachteil des Landlebens?", o: ["weite Wege", "viel Lärm", "schlechte Luft"], a: 0}, {q: "Was hat sich durch das Homeoffice verändert?", o: ["Familien ziehen aufs Land.", "Die Mieten sind gesunken.", "Die Städte sind leer."], a: 0}]},
+ ],
+ c1: [
+  {id: "c1-ki", icon: "🤖", title: "Künstliche Intelligenz im Klassenzimmer", type: "مقالة تحليلية", s: [
+   ["Kaum eine technologische Entwicklung hat das Bildungswesen in so kurzer Zeit derart herausgefordert wie die künstliche Intelligenz.", "تكاد لا توجد تطوّرات تقنية تحدّت التعليم في وقت قصير بهذا القدر مثل الذكاء الاصطناعي."],
+   ["Während manche Lehrkräfte ein Verbot fordern, sehen andere darin eine Chance, den Unterricht grundlegend zu erneuern.", "في حين يطالب بعض المعلّمين بالحظر، يرى آخرون فيه فرصة لتجديد التعليم من جذوره."],
+   ["Unbestritten ist, dass herkömmliche Hausaufgaben an Aussagekraft verlieren, sofern Schüler Texte per Knopfdruck erzeugen lassen können.", "من المسلّم به أن الواجبات المنزلية التقليدية تفقد دلالتها ما دام التلاميذ يستطيعون إنتاج النصوص بضغطة زر."],
+   ["Infolgedessen rücken Fähigkeiten in den Vordergrund, die sich nicht ohne Weiteres automatisieren lassen: kritisches Denken, Quellenprüfung und mündliche Argumentation.", "وبالتالي تتقدّم إلى الواجهة مهارات لا يمكن أتمتتها بسهولة: التفكير النقدي، وفحص المصادر، والحِجاج الشفهي."],
+   ["Befürworter betonen zudem, dass KI-gestützte Programme individuelles Lernen ermöglichen, das im Klassenverband kaum zu leisten wäre.", "ويؤكّد المؤيّدون كذلك أن البرامج المدعومة بالذكاء الاصطناعي تتيح تعلّمًا فرديًا يصعب تحقيقه في الفصل الجماعي."],
+   ["Kritiker geben hingegen zu bedenken, dass die Abhängigkeit von wenigen Technologiekonzernen wächst und Datenschutzfragen weitgehend ungeklärt sind.", "أما المنتقدون فينبّهون إلى أن الاعتماد على عدد قليل من شركات التكنولوجيا يتزايد، وأن مسائل حماية البيانات ما زالت غير محسومة إلى حد كبير."],
+   ["Ein pauschales Verbot dürfte jedoch kaum durchsetzbar sein.", "غير أن الحظر الشامل يكاد يكون غير قابل للتطبيق على الأرجح."],
+   ["Sinnvoller erscheint es, Schülerinnen und Schüler zu einem reflektierten Umgang mit diesen Werkzeugen zu befähigen.", "ويبدو أكثر منطقية تمكين التلاميذ من التعامل الواعي مع هذه الأدوات."]],
+   q: [{q: "Was verliert laut Text an Aussagekraft?", o: ["herkömmliche Hausaufgaben", "mündliche Prüfungen", "Schulbücher"], a: 0}, {q: "Welche Fähigkeiten werden wichtiger?", o: ["kritisches Denken und Quellenprüfung", "Auswendiglernen", "Schönschrift"], a: 0}, {q: "Was empfiehlt der Text?", o: ["einen reflektierten Umgang mit KI", "ein komplettes Verbot", "KI ohne Regeln"], a: 0}]},
+  {id: "c1-arbeit", icon: "⏳", title: "Die Vier-Tage-Woche: Utopie oder Zukunft?", type: "مقالة رأي", s: [
+   ["Die Forderung nach einer Vier-Tage-Woche bei vollem Lohnausgleich gewinnt zunehmend an Zustimmung.", "المطالبة بأسبوع عمل من أربعة أيام مع الأجر الكامل تلقى تأييدًا متزايدًا."],
+   ["Pilotprojekte in mehreren Ländern deuten darauf hin, dass die Produktivität keineswegs sinkt, sondern teilweise sogar steigt.", "تشير المشاريع التجريبية في عدة دول إلى أن الإنتاجية لا تنخفض أبدًا، بل ترتفع أحيانًا."],
+   ["Die Beschäftigten berichten von weniger Stress, selteneren Krankheitstagen und einer höheren Arbeitszufriedenheit.", "يتحدّث الموظفون عن ضغط أقل وأيام مرضية أقل ورضا أعلى عن العمل."],
+   ["Arbeitgeberverbände warnen hingegen vor steigenden Kosten, zumal in vielen Branchen bereits ein Fachkräftemangel herrscht.", "أما اتحادات أصحاب العمل فتحذّر من ارتفاع التكاليف، لا سيّما أن كثيرًا من القطاعات تعاني أصلًا من نقص في العمالة الماهرة."],
+   ["In der Pflege oder im Einzelhandel lässt sich die Arbeitszeit nicht beliebig verkürzen, ohne zusätzliches Personal einzustellen.", "في التمريض أو تجارة التجزئة لا يمكن تقليص وقت العمل كما يُشاء دون توظيف عاملين إضافيين."],
+   ["Insofern dürfte es keine Einheitslösung für alle Branchen geben.", "ومن هذه الناحية يُرجّح ألا يوجد حلّ موحّد لكل القطاعات."],
+   ["Gleichwohl zeigt die Debatte, dass sich das Verständnis von Arbeit grundlegend wandelt.", "ومع ذلك يُظهر النقاش أن فهم العمل يتغيّر تغيّرًا جذريًا."]],
+   q: [{q: "Was zeigen die Pilotprojekte?", o: ["Die Produktivität sinkt nicht.", "Die Kosten sinken stark.", "Die Mitarbeiter sind unzufrieden."], a: 0}, {q: "Wovor warnen die Arbeitgeber?", o: ["vor steigenden Kosten", "vor zu viel Freizeit", "vor Langeweile"], a: 0}, {q: "Was ist das Fazit?", o: ["Es gibt keine Einheitslösung.", "Alle sollten vier Tage arbeiten.", "Die Idee ist unrealistisch."], a: 0}]},
+ ],
+ c2: [
+  {id: "c2-sprache", icon: "🗣️", title: "Sprache im Wandel", type: "مقالة أدبية", s: [
+   ["Wer sich über den vermeintlichen Verfall der deutschen Sprache beklagt, übersieht gern, dass Sprache sich seit jeher im Wandel befindet.", "من يشتكي من الانحطاط المزعوم للغة الألمانية يغفل عادةً أن اللغة في تغيّر منذ الأزل."],
+   ["Schon im 18. Jahrhundert ereiferten sich Gelehrte über die Flut französischer Lehnwörter, die heute niemandem mehr auffallen.", "ففي القرن الثامن عشر ثار العلماء على سيل الكلمات الفرنسية الدخيلة التي لم يعد أحد يلاحظها اليوم."],
+   ["Ob «Trottoir», «Portemonnaie» oder «Friseur» – sie alle haben sich längst in den Wortschatz eingefügt.", "سواء «Trottoir» أو «Portemonnaie» أو «Friseur»، كلها اندمجت منذ زمن في المفردات."],
+   ["Ähnlich verhält es sich mit den Anglizismen, die heute als Bedrohung empfunden werden.", "والأمر مشابه مع الكلمات الإنجليزية الدخيلة التي يُنظر إليها اليوم كتهديد."],
+   ["Freilich ist nicht jede Neuerung ein Gewinn; mancher Ausdruck verschwindet so schnell, wie er aufgetaucht ist.", "لا شكّ أن ليس كل تجديد مكسبًا؛ فبعض التعابير تختفي بسرعة ظهورها نفسها."],
+   ["Entscheidend ist letztlich nicht die Herkunft eines Wortes, sondern ob es eine Lücke füllt, die zuvor bestand.", "الحاسم في النهاية ليس أصل الكلمة، بل هل تسدّ فراغًا كان موجودًا من قبل."],
+   ["Insofern zeugt der Wandel weniger von Verfall als von der erstaunlichen Anpassungsfähigkeit einer lebendigen Sprache.", "ومن هذه الناحية يشهد التغيّر على قدرة مدهشة على التكيّف لدى لغة حيّة أكثر مما يشهد على انحطاطها."]],
+   q: [{q: "Was übersehen die Kritiker laut Autor?", o: ["dass Sprache sich immer wandelt", "dass Französisch schwer ist", "dass Englisch verschwindet"], a: 0}, {q: "Was ist laut Text entscheidend?", o: ["ob ein Wort eine Lücke füllt", "woher ein Wort kommt", "wie lang ein Wort ist"], a: 0}, {q: "Wie bewertet der Autor den Sprachwandel?", o: ["als Zeichen von Anpassungsfähigkeit", "als Verfall", "als Gefahr"], a: 0}]},
+  {id: "c2-zeit", icon: "⌛", title: "Vom Umgang mit der Zeit", type: "مقال تأمّلي", s: [
+   ["Nie zuvor verfügten Menschen über so viele zeitsparende Geräte, und doch klagen sie wie keine Generation vor ihnen über Zeitnot.", "لم يملك الناس من قبل هذا القدر من الأجهزة الموفّرة للوقت، ومع ذلك يشتكون من ضيق الوقت كما لم يشتكِ جيل قبلهم."],
+   ["Dieses Paradox lässt sich nur auflösen, wenn man bedenkt, dass gewonnene Zeit selten ungenutzt bleibt.", "لا يمكن حلّ هذه المفارقة إلا إذا تذكّرنا أن الوقت المكتسب نادرًا ما يبقى دون استغلال."],
+   ["Kaum ist eine Aufgabe schneller erledigt, drängt sich schon die nächste auf.", "ما إن تُنجز مهمة أسرع حتى تفرض المهمة التالية نفسها."],
+   ["Der Soziologe Hartmut Rosa spricht in diesem Zusammenhang von «sozialer Beschleunigung».", "يتحدّث عالم الاجتماع هارتموت روزا في هذا السياق عن «التسارع الاجتماعي»."],
+   ["Ihm zufolge führt die ständige Steigerung des Tempos nicht zu mehr Freiheit, sondern zu einem Gefühl der Entfremdung.", "ووفقًا له، لا يؤدّي التسارع المستمر إلى حرية أكبر، بل إلى شعور بالاغتراب."],
+   ["Als Gegenmittel empfiehlt er keineswegs Verzicht, sondern sogenannte Resonanzerfahrungen: Momente, in denen wir uns von etwas wirklich berühren lassen.", "وكعلاج لا يوصي أبدًا بالحرمان، بل بما يسمّى تجارب الرنين: لحظات نسمح فيها لشيء ما بأن يلمسنا حقًا."],
+   ["Ob ein Gespräch, ein Musikstück oder ein Spaziergang – entscheidend ist nicht die Dauer, sondern die Tiefe des Erlebens.", "سواء أكان حديثًا أو مقطوعة موسيقية أو نزهة، فالحاسم ليس المدة، بل عمق التجربة."]],
+   q: [{q: "Was ist das Paradox?", o: ["Viele Geräte, aber trotzdem Zeitnot", "Wenig Arbeit, aber viel Stress", "Viel Freizeit, aber keine Hobbys"], a: 0}, {q: "Wozu führt Beschleunigung laut Rosa?", o: ["zu Entfremdung", "zu mehr Freiheit", "zu mehr Geld"], a: 0}, {q: "Was empfiehlt Rosa?", o: ["Resonanzerfahrungen", "Verzicht auf Technik", "mehr Arbeit"], a: 0}]},
+ ],
+};
+
+// ================= 📰 القارئ: المقالات مع الترجمة والضغط على الكلمات =================
+const PCACHE = {};
+const parseC = de => PCACHE[de] || (PCACHE[de] = parseSentence(de));
+function splitSents(text){ return text.replace(/\s+/g, " ").trim().split(/(?<=[.!?…])\s+(?=[A-ZÄÖÜ„"«0-9])/).map(x => x.trim()).filter(Boolean); }
+function tokInfo(de, idx){
+  const toks = de.split(/\s+/), P = parseC(de);
+  if (P.length === toks.length) return P[idx];
+  const clean = t => t.replace(/[^A-Za-zÄÖÜäöüß0-9]/g, "").toLowerCase(), want = clean(toks[idx]);
+  let seen = 0; for (let j = 0; j < idx; j++) if (clean(toks[j]) === want) seen++;
+  const hits = P.filter(x => clean(x.w) === want); return hits[seen] || hits[0] || {w: toks[idx], ar: "—", why: ""};
+}
+function sheetOpen(...kids){
+  let sh = $("#sheet"); if (sh) sh.remove();
+  sh = h("div", {id: "sheet", class: "sheet-bg", onclick: e => { if (e.target === sh) sh.remove(); }},
+    h("div", {class: "sheet"}, h("div", {style: "display:flex;justify-content:flex-end"}, h("button", {class: "btn", onclick: () => sh.remove(), "aria-label": "إغلاق"}, "✕")), ...kids));
+  document.body.append(sh); return sh;
+}
+function saveMyWord(de, ar, ctx){
+  S.myWords = S.myWords || [];
+  if (!S.myWords.some(w => w.de === de)) S.myWords.unshift({de, ar, ctx}); save();
+}
+async function aiExplain(de, word){
+  if (!SAMPLE) return null;
+  const prompt = word
+    ? `German sentence: "${de}". Explain the word "${word}" for an Arabic-speaking male learner (level ${LV_NAME[LEVEL]}). Return ONLY JSON: {"meaning_ar":"معنى الكلمة في هذا السياق","base":"dictionary form with article if noun","role_ar":"موقعها الإعرابي ودورها في الجملة وسبب شكلها، بالفصحى البسيطة وصيغة المذكر، جملتان على الأكثر"}`
+    : `Translate this German sentence into simple Modern Standard Arabic and explain its structure for an Arabic-speaking male learner (level ${LV_NAME[LEVEL]}). Sentence: "${de}". Return ONLY JSON: {"ar":"الترجمة","notes_ar":["نقطة قصيرة عن بناء الجملة", "نقطة أخرى"]}`;
+  try{ return await SAMPLE.json(prompt, {modelTier: "default"}); }catch(e){ return {err: e && e.code === "rate_limited" ? "⏳ وصلتَ إلى الحد المؤقت، انتظر قليلًا." : "⚠️ لم أستطع الاتصال الآن."}; }
+}
+function wordSheet(de, ar, idx){
+  const toks = de.split(/\s+/), raw = toks[idx], w = raw.replace(/^[„"«(]+|[.,!?;:"»)…]+$/g, ""), x = tokInfo(de, idx);
+  const known = x.ar && x.ar !== "—";
+  const aiBox = h("div");
+  sheetOpen(
+    h("div", {class: "wsh-top"}, h("b", {class: "wsh-w", dir: "ltr"}, w), sayBtn(w)),
+    h("div", {class: "wpr", style: "font-size:17px"}, "🗣️ " + pron(w).ar),
+    h("div", {class: "wsh-row"}, h("span", {class: "wsh-k"}, "📘 المعنى"), h("span", null, known ? x.ar : "غير موجود في قاموس البرنامج")),
+    x.base && x.base.toLowerCase() !== w.toLowerCase() ? h("div", {class: "wsh-row"}, h("span", {class: "wsh-k"}, "🔤 أصل الكلمة"), h("bdi", {dir: "ltr", class: "lat"}, x.base)) : null,
+    x.why ? h("div", {class: "wsh-row"}, h("span", {class: "wsh-k"}, "🧩 موقعها في الجملة"), h("span", null, ...rt(x.why))) : null,
+    aiBox,
+    h("div", {class: "btns", style: "margin-top:10px"},
+      h("button", {class: "btn main", type: "button", onclick: () => sentSheet(de, ar)}, "📖 معنى الجملة كلها"),
+      h("button", {class: "btn", type: "button", onclick: e => { saveMyWord(w, known ? x.ar : "", de); e.target.textContent = "✅ حُفظت في كلماتي"; }}, "➕ احفظ في كلماتي"),
+      SAMPLE ? h("button", {class: "btn ghost", type: "button", onclick: async e => { e.target.disabled = true; aiBox.replaceChildren(h("p", {class: "muted"}, "🤖 لحظة…")); const r = await aiExplain(de, w);
+        aiBox.replaceChildren(r && !r.err ? h("div", {class: "whyc"}, h("div", {class: "whyk", dir: "ltr"}, r.base || w), h("div", null, "📘 " + (r.meaning_ar || "")), h("div", null, ...rt("🧩 " + (r.role_ar || "")))) : h("p", {class: "muted"}, r ? r.err : "")); }}, "🤖 اشرحها لي أكثر") : null,
+      h("a", {class: "btn ghost", href: "https://translate.google.com/?sl=de&tl=ar&text=" + encodeURIComponent(w), target: "_blank", rel: "noopener"}, "Google ↗")));
+}
+function sentSheet(de, ar){
+  const aiBox = h("div");
+  sheetOpen(
+    h("div", {class: "wsh-top"}, h("b", {class: "wsh-s", dir: "ltr"}, de), sayBtn(de)),
+    h("div", {class: "wpr", style: "font-size:15px"}, "🗣️ " + pron(de).ar),
+    ar ? h("div", {class: "wsh-row"}, h("span", {class: "wsh-k"}, "📖 معنى الجملة"), h("span", {style: "font-size:17px"}, ar)) : null,
+    aiBox,
+    !ar ? h("div", {class: "btns"},
+      SAMPLE ? h("button", {class: "btn main", type: "button", onclick: async e => { e.target.disabled = true; aiBox.replaceChildren(h("p", {class: "muted"}, "🤖 لحظة…")); const r = await aiExplain(de);
+        aiBox.replaceChildren(r && !r.err ? h("div", null, h("div", {class: "wsh-row"}, h("span", {class: "wsh-k"}, "📖 معنى الجملة"), h("span", {style: "font-size:17px"}, r.ar || "")), ...(r.notes_ar || []).map(n => h("div", {class: "whyc"}, ...rt(n)))) : h("p", {class: "muted"}, r ? r.err : "")); }}, "🤖 ترجم الجملة واشرحها") : null,
+      h("a", {class: "btn ghost", href: "https://translate.google.com/?sl=de&tl=ar&text=" + encodeURIComponent(de), target: "_blank", rel: "noopener"}, "ترجمة Google ↗"),
+      h("a", {class: "btn ghost", href: "https://www.deepl.com/translator#de/ar/" + encodeURIComponent(de), target: "_blank", rel: "noopener"}, "DeepL ↗")) : null,
+    (() => { const b = parseBox(de); const btn = b.querySelector(".pwhy"); if (btn) btn.click(); return b; })());
+}
+function articles(){
+  $("#title").textContent = "📰 مقالات";
+  const list = ARTICLES[LEVEL] || [];
+  app.append(h("h1", null, "📰 مقالات " + LVN() + " مع الترجمة"),
+    h("p", {class: "muted"}, "اقرأ النص، واضغط على أيّ كلمة لتعرف معناها ونطقها وموقعها في الجملة، أو اضغط 📖 لتعرف معنى الجملة كلها وسبب بنائها."));
+  app.append(h("button", {class: "go", onclick: () => go("article", {custom: true})}, h("em", null, "✍️"), h("span", null, h("small", {style: "display:block;opacity:.75"}, "انسخ أو اكتب نصًا من كتابك (Menschen أو غيره) واقرأه بالطريقة نفسها"), "الصق نصًا من كتابك"), h("em", null, "←")));
+  (S.myTexts || []).forEach((t, i) => app.append(h("button", {class: "row", onclick: () => go("article", {mine: i})}, h("span", {class: "ic"}, "📄"), h("div", null, t.title, h("small", null, "نصّك المحفوظ · " + splitSents(t.text).length + " جملة")), h("span", {class: "badge"}, "📖"))));
+  app.append(h("h2", {class: "gsec"}, "📚 مقالات المستوى (" + list.length + ")"),
+    ...list.map(a => { const done = S.artDone && S.artDone[a.id];
+      return h("button", {class: "row", onclick: () => go("article", {id: a.id})}, h("span", {class: "ic"}, a.icon), h("div", null, h("bdi", {dir: "ltr"}, a.title), h("small", null, a.type + " · " + a.s.length + " جمل")), h("span", {class: "badge" + (done ? " done" : "")}, done ? done + "٪" : "جديد")); }));
+  if (!list.length) app.append(h("p", {class: "muted"}, "لا توجد مقالات لهذا المستوى بعد."));
+  const mw = S.myWords || [];
+  if (mw.length){
+    app.append(h("h2", {class: "gsec"}, "⭐ كلماتي المحفوظة من القراءة (" + mw.length + ")"));
+    mw.slice(0, 60).forEach((w, i) => app.append(h("div", {class: "wrow"}, sayBtn(w.de), h("span", {class: "wde"}, h("b", {dir: "ltr", class: "lat"}, w.de), h("div", {class: "wpr"}, "🗣️ " + pron(w.de).ar)), h("span", null, w.ar || "—"),
+      h("button", {class: "btn ghost", type: "button", "aria-label": "حذف", onclick: () => { S.myWords.splice(i, 1); save(); render(); }}, "🗑️"))));
+  }
+}
+function article(arg){
+  $("#title").textContent = "📰 قراءة";
+  let A;
+  if (arg.custom){
+    const ta = h("textarea", {rows: 8, dir: "ltr", placeholder: "Seit einem halben Jahr lebe ich in München …", style: "width:100%;font-size:17px"});
+    const ti = h("input", {type: "text", placeholder: "عنوان النص (مثلًا: Menschen A1.2 – Lektion 13)", style: "width:100%;margin-bottom:8px"});
+    app.append(h("h1", null, "✍️ الصق نصًا من كتابك"), h("p", {class: "muted"}, "انسخ النص الألماني أو اكتبه هنا، وسيقسّمه البرنامج إلى جمل تستطيع الضغط على كلماتها."), ti, ta,
+      h("div", {class: "btns", style: "margin-top:8px"}, h("button", {class: "btn main", type: "button", onclick: () => { const t = ta.value.trim(); if (!t) return;
+        S.myTexts = S.myTexts || []; S.myTexts.unshift({title: ti.value.trim() || ("نص " + (S.myTexts.length + 1)), text: t}); S.myTexts = S.myTexts.slice(0, 30); save(); go("article", {mine: 0}); }}, "📖 اقرأ النص")),
+      h("p", {class: "muted", style: "font-size:13px"}, "💡 من الهاتف: صوّر صفحة الكتاب بتطبيق Google Lens، واختر «نص» ثم «نسخ»، والصقه هنا."));
+    return;
+  }
+  if (arg.mine != null){ const t = (S.myTexts || [])[arg.mine]; if (!t) return go("articles"); A = {id: null, icon: "📄", title: t.title, type: "نصّك", s: splitSents(t.text).map(x => [x, ""]), q: [], mine: arg.mine}; }
+  else { A = Object.values(ARTICLES).flat().find(x => x.id === arg.id); if (!A) return go("articles"); }
+  S.artTr = S.artTr == null ? false : S.artTr;
+  const body = h("div", {class: "art"});
+  const drawBody = () => { body.replaceChildren(...A.s.map(([de, ar], si) => {
+    const toks = de.split(/\s+/);
+    return h("div", {class: "asent"},
+      h("button", {class: "anum", type: "button", title: "معنى الجملة", onclick: () => sentSheet(de, ar)}, "📖 " + (si + 1)),
+      h("p", {class: "ade", dir: "ltr"}, ...toks.flatMap((t, i) => [h("span", {class: "aw", role: "button", tabindex: 0, onclick: () => wordSheet(de, ar, i), onkeydown: e => { if (e.key === "Enter") wordSheet(de, ar, i); }}, t), " "]), sayBtn(de)),
+      S.artTr && ar ? h("p", {class: "aar"}, ar) : null);
+  })); };
+  drawBody();
+  const trB = h("button", {class: "btn ghost", type: "button", onclick: () => { S.artTr = !S.artTr; save(); trB.textContent = S.artTr ? "🙈 أخفِ الترجمة" : "👁️ أظهر الترجمة تحت كل جملة"; drawBody(); }}, S.artTr ? "🙈 أخفِ الترجمة" : "👁️ أظهر الترجمة تحت كل جملة");
+  let tok = 0;
+  const readB = h("button", {class: "btn", type: "button"}, "▶ اقرأ النص كله");
+  readB.onclick = async () => { if (readB.dataset.on){ tok++; stopAudio(); delete readB.dataset.on; readB.textContent = "▶ اقرأ النص كله"; return; }
+    const my = ++tok; readB.dataset.on = 1; readB.textContent = "⏹ أوقف القراءة"; const rows = [...body.querySelectorAll(".asent")];
+    for (let i = 0; i < A.s.length && my === tok; i++){ rows.forEach(r => r.classList.remove("on")); rows[i].classList.add("on"); try{ rows[i].scrollIntoView({block: "center", behavior: "smooth"}); }catch(e){} await singDe(A.s[i][0], 0, 1); await sleep(350); }
+    rows.forEach(r => r.classList.remove("on")); delete readB.dataset.on; readB.textContent = "▶ اقرأ النص كله"; };
+  app.append(h("h1", {dir: "ltr", style: "text-align:left"}, A.icon + " " + A.title), h("p", {class: "muted"}, A.type + " · اضغط على أيّ كلمة، أو على 📖 بجانب الجملة"),
+    h("div", {class: "btns"}, readB, trB, A.mine != null ? h("button", {class: "btn ghost", type: "button", onclick: () => { S.myTexts.splice(A.mine, 1); save(); go("articles"); }}, "🗑️ احذف النص") : null), body);
+  if (A.q && A.q.length){
+    const qb = h("div", {class: "card"}, h("h2", null, "❓ Was ist richtig? (أسئلة الفهم)"));
+    let right = 0, answered = 0;
+    A.q.forEach((q, qi) => { const opts = shuffle(q.o.map((o, i) => [o, i === q.a])), fb = h("div", {class: "muted"});
+      qb.append(h("p", {dir: "ltr", style: "text-align:left;font-weight:700;margin:12px 0 6px"}, (qi + 1) + ". " + q.q),
+        h("div", {class: "opts"}, ...opts.map(([o, ok]) => h("button", {class: "opt", dir: "ltr", type: "button", onclick: e => { const p = e.target.parentNode; if (p.dataset.done) return; p.dataset.done = 1; answered++;
+          e.target.classList.add(ok ? "ok" : "bad"); if (ok) right++; else [...p.children].forEach(c => { if (c.textContent === q.o[q.a]) c.classList.add("ok"); });
+          fb.textContent = ok ? "✅ صحيح!" : "❌ الصحيح: " + q.o[q.a];
+          if (answered === A.q.length && A.id){ const sc = Math.round(right / A.q.length * 100); S.artDone = S.artDone || {}; S.artDone[A.id] = Math.max(sc, S.artDone[A.id] || 0); save(); gain(right * 3); } }}, o))), fb); });
+    app.append(qb);
+  }
+}
+
+// ================= 🎧 تدريب السمع على نمط امتحان Goethe (نصوص أصلية) =================
+// t: 1 = محادثات قصيرة (مرتان) · 2 = إعلانات (مرة واحدة) · 3 = رسائل هاتفية (مرتان)
+const HOR = {
+ a1: [
+  {t: 1, q: "Wie viel kostet der Kaffee?", o: ["2,50 Euro", "3,20 Euro", "4 Euro"], a: 0, l: [["A", "Entschuldigung, was kostet ein Kaffee?", "عفوًا، بكم القهوة؟"], ["B", "Ein kleiner Kaffee kostet 2,50 Euro, ein großer 3,20 Euro.", "القهوة الصغيرة بـ 2,50 يورو، والكبيرة بـ 3,20 يورو."], ["A", "Dann nehme ich einen kleinen, bitte.", "إذن آخذ واحدة صغيرة من فضلك."]]},
+  {t: 1, q: "Wann kommt Anna nach Hause?", o: ["um 17 Uhr", "um 18 Uhr", "um 19 Uhr"], a: 2, l: [["A", "Mama, wann kommt Anna heute nach Hause?", "أمي، متى تعود آنا إلى البيت اليوم؟"], ["B", "Sie hat bis 17 Uhr Unterricht und danach Sport.", "عندها دروس حتى الخامسة، وبعدها رياضة."], ["B", "Ich glaube, sie ist um sieben Uhr zu Hause.", "أظن أنها ستكون في البيت في السابعة."]]},
+  {t: 1, q: "Wo ist die Apotheke?", o: ["neben der Bank", "gegenüber vom Bahnhof", "neben dem Supermarkt"], a: 0, l: [["A", "Entschuldigung, gibt es hier eine Apotheke?", "عفوًا، هل توجد صيدلية هنا؟"], ["B", "Ja, gehen Sie geradeaus. Die Apotheke ist direkt neben der Bank.", "نعم، امشِ إلى الأمام. الصيدلية مباشرة بجانب البنك."], ["A", "Vielen Dank!", "شكرًا جزيلًا!"]]},
+  {t: 1, q: "Was isst der Mann?", o: ["Fisch", "Hähnchen", "Salat"], a: 1, l: [["B", "Guten Tag, was möchten Sie essen?", "طاب يومك، ماذا تريد أن تأكل؟"], ["A", "Ist der Fisch heute frisch?", "هل السمك طازج اليوم؟"], ["B", "Leider haben wir heute keinen Fisch mehr.", "للأسف لم يعد عندنا سمك اليوم."], ["A", "Schade. Dann nehme ich das Hähnchen mit Reis.", "خسارة. إذن آخذ الدجاج بالأرز."]]},
+  {t: 1, q: "In welchem Zimmer ist der Kurs?", o: ["Zimmer 12", "Zimmer 21", "Zimmer 112"], a: 1, l: [["A", "Hallo, wo ist der Deutschkurs A1?", "مرحبًا، أين دورة الألمانية A1؟"], ["B", "Der Kurs ist heute nicht in Zimmer 12, sondern in Zimmer 21.", "الدورة اليوم ليست في الغرفة 12، بل في الغرفة 21."], ["A", "Zimmer 21. Danke!", "الغرفة 21. شكرًا!"]]},
+  {t: 1, q: "Welcher Tag passt?", o: ["Montag", "Dienstag", "Mittwoch"], a: 2, l: [["A", "Wollen wir am Montag ins Kino gehen?", "هل نذهب إلى السينما يوم الاثنين؟"], ["B", "Am Montag kann ich nicht, und am Dienstag arbeite ich lange.", "يوم الاثنين لا أستطيع، ويوم الثلاثاء أعمل حتى وقت متأخر."], ["B", "Aber am Mittwoch habe ich Zeit.", "لكن يوم الأربعاء عندي وقت."], ["A", "Gut, dann am Mittwoch!", "جيد، إذن يوم الأربعاء!"]]},
+  {t: 1, q: "Wie fährt die Frau zur Arbeit?", o: ["mit dem Bus", "mit dem Fahrrad", "mit dem Auto"], a: 1, l: [["A", "Fährst du mit dem Auto zur Arbeit?", "هل تذهبين إلى العمل بالسيارة؟"], ["B", "Nein, ich habe kein Auto. Früher bin ich mit dem Bus gefahren.", "لا، ليس عندي سيارة. في السابق كنتُ أذهب بالحافلة."], ["B", "Aber jetzt fahre ich mit dem Fahrrad. Das ist gesund!", "لكني الآن أذهب بالدراجة. هذا صحّي!"]]},
+  {t: 1, q: "Was kauft der Mann?", o: ["Äpfel und Brot", "Milch und Eier", "Brot und Milch"], a: 2, l: [["B", "Was brauchen wir noch?", "ماذا نحتاج أيضًا؟"], ["A", "Eier haben wir noch. Ich kaufe Brot und Milch.", "البيض ما زال عندنا. سأشتري خبزًا وحليبًا."], ["B", "Und Äpfel?", "والتفاح؟"], ["A", "Nein, Äpfel haben wir genug.", "لا، عندنا ما يكفي من التفاح."]]},
+  {t: 2, q: "Von welchem Gleis fährt der Zug nach Berlin?", o: ["Gleis 3", "Gleis 7", "Gleis 13"], a: 1, l: [["D", "Achtung am Gleis 3! Der Zug nach Berlin fährt heute nicht von Gleis 3, sondern von Gleis 7.", "انتباه على الرصيف 3! القطار إلى برلين لا ينطلق اليوم من الرصيف 3، بل من الرصيف 7."], ["D", "Bitte beachten Sie die Gleisänderung.", "يرجى الانتباه إلى تغيير الرصيف."]]},
+  {t: 2, q: "Was ist heute billig?", o: ["Obst", "Fleisch", "Getränke"], a: 0, l: [["D", "Liebe Kunden, heute im Angebot: Alle Obstsorten zwanzig Prozent billiger!", "أعزّاءنا الزبائن، العرض اليوم: كل أنواع الفاكهة أرخص بعشرين بالمئة!"], ["D", "Sie finden das Obst gleich am Eingang.", "تجدون الفاكهة مباشرة عند المدخل."]]},
+  {t: 2, q: "Wann landet das Flugzeug?", o: ["um 14:15 Uhr", "um 14:50 Uhr", "um 15:15 Uhr"], a: 2, l: [["D", "Meine Damen und Herren, wir landen in wenigen Minuten in Frankfurt.", "سيداتي سادتي، سنهبط بعد دقائق قليلة في فرانكفورت."], ["D", "Die Ortszeit ist jetzt 15 Uhr. Wir landen um 15:15 Uhr.", "التوقيت المحلي الآن الساعة 15. سنهبط في الساعة 15:15."]]},
+  {t: 2, q: "Wo gibt es Kinderkleidung?", o: ["im Erdgeschoss", "im ersten Stock", "im dritten Stock"], a: 2, l: [["D", "Liebe Kundinnen und Kunden, besuchen Sie unsere neue Kinderabteilung!", "أعزّاءنا الزبائن، زوروا قسم الأطفال الجديد!"], ["D", "Kinderkleidung und Spielzeug finden Sie jetzt im dritten Stock.", "ملابس الأطفال والألعاب تجدونها الآن في الطابق الثالث."]]},
+  {t: 2, q: "Was sollen die Fahrgäste machen?", o: ["in den Bus 45 umsteigen", "zu Fuß gehen", "eine Stunde warten"], a: 0, l: [["D", "Information für alle Fahrgäste: Die U-Bahn-Linie 2 fährt heute wegen Bauarbeiten nicht.", "معلومة لكل الركّاب: خطّ المترو 2 لا يعمل اليوم بسبب أعمال بناء."], ["D", "Bitte nehmen Sie den Bus Nummer 45.", "يرجى ركوب الحافلة رقم 45."]]},
+  {t: 2, q: "Wann schließt das Schwimmbad heute?", o: ["um 18 Uhr", "um 20 Uhr", "um 22 Uhr"], a: 0, l: [["D", "Liebe Gäste, unser Schwimmbad schließt heute schon um 18 Uhr.", "أعزّاءنا الضيوف، يُغلق المسبح اليوم مبكرًا في الساعة 18."], ["D", "Morgen sind wir wieder normal von 8 bis 22 Uhr für Sie da.", "غدًا نعود إلى مواعيدنا العادية من 8 إلى 22."]]},
+  {t: 3, q: "Wann ist der neue Termin?", o: ["Donnerstag, 10 Uhr", "Freitag, 10 Uhr", "Freitag, 11 Uhr"], a: 1, l: [["B", "Guten Tag, Herr Hassan, hier ist die Praxis Dr. Weber.", "طاب يومك يا سيد حسن، معك عيادة الدكتور ڤيبر."], ["B", "Ihr Termin am Donnerstag geht leider nicht. Können Sie am Freitag um 10 Uhr kommen?", "للأسف لا يمكن موعدك يوم الخميس. هل تستطيع المجيء يوم الجمعة في الساعة العاشرة؟"], ["B", "Bitte rufen Sie uns zurück. Danke!", "يرجى معاودة الاتصال بنا. شكرًا!"]]},
+  {t: 3, q: "Was soll Omar mitbringen?", o: ["Getränke", "einen Kuchen", "Salat"], a: 0, l: [["A", "Hallo Omar, hier ist Lisa. Die Party ist am Samstag um acht.", "مرحبًا عمر، معك ليزا. الحفلة يوم السبت في الثامنة."], ["A", "Kuchen und Salat habe ich schon. Kannst du bitte Getränke mitbringen?", "الكعكة والسلطة عندي. هل تستطيع إحضار المشروبات من فضلك؟"], ["A", "Bis Samstag, tschüss!", "إلى السبت، مع السلامة!"]]},
+  {t: 3, q: "Wo treffen sie sich?", o: ["am Bahnhof", "vor dem Kino", "im Café"], a: 1, l: [["A", "Hallo Sara, ich bin es, Tom. Ich komme heute etwas später.", "مرحبًا سارة، أنا توم. سآتي اليوم متأخرًا قليلًا."], ["A", "Wir treffen uns nicht im Café, sondern direkt vor dem Kino, um halb acht.", "لن نلتقي في المقهى، بل أمام السينما مباشرة، في السابعة والنصف."], ["A", "Bis dann!", "إلى اللقاء!"]]},
+  {t: 3, q: "Wie ist die Telefonnummer?", o: ["0176 38 29 45", "0176 83 29 54", "0176 38 92 45"], a: 0, l: [["B", "Hallo, hier ist Frau Klein von der Sprachschule.", "مرحبًا، معك السيدة كلاين من مدرسة اللغات."], ["B", "Sie haben eine Frage zum Kurs? Rufen Sie mich bitte an.", "عندك سؤال عن الدورة؟ اتصل بي من فضلك."], ["B", "Meine Nummer ist null eins sieben sechs, achtunddreißig, neunundzwanzig, fünfundvierzig.", "رقمي 0176 38 29 45."]]},
+  {t: 3, q: "Warum ruft Herr Bauer an?", o: ["Er ist krank.", "Er hat Geburtstag.", "Sein Auto ist kaputt."], a: 2, l: [["A", "Guten Morgen, Frau Schmidt, hier ist Klaus Bauer.", "صباح الخير يا سيدة شميت، معك كلاوس باور."], ["A", "Mein Auto ist kaputt, deshalb komme ich heute eine Stunde später ins Büro.", "سيارتي معطّلة، لذلك سآتي اليوم إلى المكتب متأخرًا ساعة."], ["A", "Es tut mir leid!", "أنا آسف!"]]},
+  {t: 3, q: "Was ist am Montag?", o: ["Der Kurs fällt aus.", "Es gibt einen Test.", "Der Kurs beginnt später."], a: 0, l: [["B", "Liebe Kursteilnehmer, hier ist Ihre Lehrerin, Frau Becker.", "أعزّائي المشاركين في الدورة، معكم معلّمتكم السيدة بيكر."], ["B", "Am Montag bin ich leider krank. Der Kurs fällt aus.", "يوم الاثنين أنا مريضة للأسف. الدرس مُلغى."], ["B", "Am Mittwoch sehen wir uns wieder. Dann schreiben wir auch den Test.", "يوم الأربعاء نلتقي من جديد. وحينها نكتب الاختبار أيضًا."]]},
+ ],
+ a2: [
+  {t: 1, q: "Warum war der Mann nicht im Büro?", o: ["Er war beim Arzt.", "Er hatte Urlaub.", "Sein Zug hatte Verspätung."], a: 0, l: [["B", "Wo warst du gestern? Du warst nicht im Büro.", "أين كنتَ أمس؟ لم تكن في المكتب."], ["A", "Ich hatte starke Rückenschmerzen und musste zum Arzt.", "كان عندي ألم شديد في الظهر واضطررتُ للذهاب إلى الطبيب."], ["B", "Oh, und geht es dir jetzt besser?", "أوه، وهل أنت أفضل الآن؟"], ["A", "Ja, danke, schon viel besser.", "نعم، شكرًا، أفضل بكثير."]]},
+  {t: 1, q: "Welche Wohnung nimmt die Frau?", o: ["die Wohnung mit Balkon", "die Wohnung in der Stadtmitte", "die billigste Wohnung"], a: 0, l: [["A", "Und? Welche Wohnung hast du genommen?", "وماذا؟ أيّ شقة أخذتِ؟"], ["B", "Die Wohnung in der Stadtmitte war mir zu teuer.", "الشقة في وسط المدينة كانت غالية جدًا عليّ."], ["B", "Ich habe die Wohnung mit dem großen Balkon genommen. Sie ist zwar etwas weiter weg, aber sehr ruhig.", "أخذتُ الشقة ذات الشرفة الكبيرة. صحيح أنها أبعد قليلًا، لكنها هادئة جدًا."]]},
+  {t: 1, q: "Was schenken sie Peter?", o: ["ein Buch", "ein Konzertticket", "einen Pullover"], a: 1, l: [["A", "Peter hat nächste Woche Geburtstag. Was schenken wir ihm?", "عيد ميلاد بيتر الأسبوع القادم. ماذا نهديه؟"], ["B", "Vielleicht ein Buch? Er liest doch gern.", "ربما كتابًا؟ هو يحبّ القراءة."], ["A", "Bücher hat er genug. Aber er hört so gern Musik.", "عنده كتب كثيرة. لكنه يحبّ سماع الموسيقى جدًا."], ["B", "Stimmt! Dann kaufen wir ihm ein Ticket für ein Konzert.", "صحيح! إذن نشتري له تذكرة حفلة موسيقية."]]},
+  {t: 2, q: "Was sollen die Reisenden tun?", o: ["zum Schalter B gehen", "im Flugzeug bleiben", "eine Stunde warten"], a: 0, l: [["D", "Achtung, eine Durchsage für die Passagiere des Fluges LH 412 nach Wien.", "انتباه، إعلان لركّاب الرحلة LH 412 إلى فيينا."], ["D", "Ihr Flug ist annulliert. Bitte gehen Sie sofort zum Schalter B, dort erhalten Sie neue Tickets.", "رحلتكم ملغاة. يرجى التوجّه فورًا إلى المكتب B، حيث تحصلون على تذاكر جديدة."]]},
+  {t: 2, q: "Was ist am Wochenende?", o: ["Das Museum ist kostenlos.", "Das Museum ist geschlossen.", "Es gibt eine Führung für Kinder."], a: 1, l: [["D", "Liebe Besucher, wegen Renovierungsarbeiten bleibt das Museum am kommenden Wochenende geschlossen.", "أعزّاءنا الزوّار، بسبب أعمال الترميم سيبقى المتحف مغلقًا في عطلة نهاية الأسبوع القادمة."], ["D", "Ab Montag sind wir wie gewohnt für Sie da.", "ابتداءً من الاثنين نعود إلى مواعيدنا المعتادة."]]},
+  {t: 3, q: "Was ist das Problem?", o: ["Die Heizung funktioniert nicht.", "Die Miete ist zu hoch.", "Der Schlüssel ist weg."], a: 0, l: [["A", "Guten Tag, Herr Krüger, hier spricht Ahmed Nour aus der Wohnung 5.", "طاب يومك يا سيد كروغر، معك أحمد نور من الشقة 5."], ["A", "Seit gestern funktioniert unsere Heizung nicht, und es ist sehr kalt.", "منذ أمس لا تعمل التدفئة عندنا، والجو بارد جدًا."], ["A", "Könnten Sie bitte so schnell wie möglich einen Techniker schicken?", "هل يمكنك من فضلك إرسال فنّي بأسرع ما يمكن؟"]]},
+  {t: 3, q: "Was soll Julia machen?", o: ["die Präsentation mitbringen", "früher kommen", "den Raum reservieren"], a: 0, l: [["B", "Hallo Julia, hier ist Markus. Das Meeting morgen ist nicht um neun, sondern um zehn Uhr.", "مرحبًا يوليا، معك ماركوس. اجتماع الغد ليس في التاسعة، بل في العاشرة."], ["B", "Den Raum habe ich schon reserviert. Bring bitte deine Präsentation auf dem Laptop mit.", "الغرفة حجزتُها. أحضري من فضلك عرضك على الحاسوب."], ["B", "Bis morgen!", "إلى الغد!"]]},
+  {t: 3, q: "Wann beginnt der Kurs?", o: ["am 3. März", "am 13. März", "am 30. März"], a: 1, l: [["A", "Guten Tag, hier ist die Volkshochschule.", "طاب يومك، معك مركز تعليم الكبار."], ["A", "Sie haben sich für den Kochkurs angemeldet. Der Kurs beginnt nicht am dritten, sondern erst am dreizehnten März.", "سجّلتَ في دورة الطبخ. الدورة لا تبدأ في الثالث، بل في الثالث عشر من مارس."], ["A", "Wir sehen uns dann um 18 Uhr in Raum 4.", "نلتقي حينها في الساعة 18 في الغرفة 4."]]},
+ ],
+};
+const HOR_PART = {1: ["💬", "الجزء 1: محادثات قصيرة", "تسمع كل محادثة مرتين"], 2: ["📢", "الجزء 2: إعلانات", "تسمع كل إعلان مرة واحدة"], 3: ["📞", "الجزء 3: رسائل هاتفية", "تسمع كل رسالة مرتين"]};
+function chime(){ try{ const ctx = SONG.ctx || (SONG.ctx = new (window.AudioContext || window.webkitAudioContext)()); if (ctx.state === "suspended") ctx.resume();
+  [[784, 0], [659, 0.32]].forEach(([f, d]) => { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + d; o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1); }); }catch(e){} }
+function speakAs(spk, text, rate){
+  return new Promise(async res => {
+    const CVS = {A: "rounded", B: "airy", D: "glassy"};
+    if (TTS && !customVoice()){ try{ await TTS.speak(text, {language: "de", rate: rate, voice: CVS[spk]}); return res(); }catch(e){} }
+    await webSayP(text, 0.9 * rate, spk === "B" ? 1.3 : spk === "D" ? 1.05 : 0.85, spk === "B" ? 1 : spk === "D" ? 2 : 0); res();
+  });
+}
+let HTOK = 0;
+async function playHor(it, rate, onLine){
+  const my = ++HTOK; try{ speechSynthesis.cancel(); }catch(e){}
+  if (it.t === 2){ chime(); await sleep(1300); }
+  for (let i = 0; i < it.l.length && my === HTOK; i++){ if (onLine) onLine(i); await speakAs(it.l[i][0], it.l[i][1], rate); await sleep(it.t === 2 ? 500 : 350); }
+  if (onLine && my === HTOK) onLine(-1);
+  return my === HTOK;
+}
+function hoeren(){
+  $("#title").textContent = "🎧 تدريب السمع";
+  const all = HOR[LEVEL] || [];
+  app.append(h("h1", null, "🎧 تدريب السمع لامتحان " + LVN()),
+    h("p", {class: "muted"}, "على نمط امتحان Goethe: اقرأ السؤال أولًا، ثم استمع واختر الإجابة. بعد الإجابة يظهر نصّ الحوار وترجمته، وتستطيع الضغط على أيّ كلمة. الحوارات من كتابة البرنامج، وليست من امتحانات حقيقية."));
+  if (!all.length){ app.append(h("div", {class: "tip"}, "تدريب السمع متاح الآن لمستوى A1 و A2. غيّر المستوى من الأعلى."), h("a", {class: "row", href: "https://www.goethe.de/de/spr/prf/ueb/pa1.html", target: "_blank", rel: "noopener", style: "color:inherit;text-decoration:none"}, h("span", {class: "ic"}, "🔗"), h("div", null, "تدريبات Goethe الرسمية", h("small", null, "ملفات الصوت والأسئلة والحلول")), h("span", null, "↗"))); return; }
+  const H = (S.hoer = S.hoer || {});
+  app.append(h("button", {class: "go", onclick: () => go("hoerq", {ids: shuffle(all.map((_, i) => i)).slice(0, 10)})}, h("em", null, "🎯"), h("span", null, h("small", {style: "display:block;opacity:.75"}, "10 أسئلة عشوائية من الأجزاء الثلاثة"), "تدريب سريع مثل الامتحان"), h("em", null, "←")));
+  [1, 2, 3].forEach(t => { const ids = all.map((x, i) => [x, i]).filter(([x]) => x.t === t).map(([, i]) => i); if (!ids.length) return;
+    const [ic, nm, sub] = HOR_PART[t], done = ids.filter(i => H[LEVEL + i]).length;
+    app.append(h("button", {class: "row", onclick: () => go("hoerq", {ids})}, h("span", {class: "ic"}, ic), h("div", null, nm, h("small", null, sub + " · " + ids.length + " أسئلة")), h("span", {class: "badge" + (done === ids.length ? " done" : "")}, done + "/" + ids.length))); });
+  app.append(h("div", {class: "tip", style: "margin-top:12px"}, "💡 طريقة الامتحان: ركّز على الكلمة التي يسأل عنها السؤال فقط (رقم، يوم، مكان، طعام…)، ولا تحاول فهم كل كلمة. وانتبه للكلمات الخادعة مثل nicht … sondern."));
+}
+function hoerq({ids}){
+  const all = HOR[LEVEL] || []; if (!all.length) return go("hoeren");
+  let k = 0, right = 0;
+  const box = h("div"); app.append(box);
+  const drawQ = () => {
+    const idx = ids[k], it = all[idx], [ic, nm] = HOR_PART[it.t], maxPlays = it.t === 2 ? 1 : 2;
+    let plays = 0, answered = false;
+    $("#title").textContent = "🎧 " + (k + 1) + " / " + ids.length;
+    const lines = h("div", {class: "hlines", hidden: true}), status = h("div", {class: "muted", style: "text-align:center;min-height:1.5em"}, "اقرأ السؤال، ثم اضغط ▶");
+    const rate = S.hoerRate || 0.95;
+    const playB = h("button", {class: "btn main hplay", type: "button"}, "▶ استمع (" + maxPlays + "×)");
+    const mark = i => { [...lines.children].forEach((c, j) => c.classList.toggle("on", j === i)); };
+    playB.onclick = async () => {
+      if (!answered && plays >= maxPlays) return;
+      playB.disabled = true; plays++; status.textContent = "🎧 استمع…";
+      const ok = await playHor(it, S.hoerRate || 0.95, answered ? mark : null);
+      playB.disabled = false;
+      if (!answered){ const left = maxPlays - plays; playB.textContent = left > 0 ? "▶ استمع مرة أخرى (" + left + "×)" : "🔒 انتهى الاستماع، اختر الإجابة"; if (left <= 0) playB.disabled = true; status.textContent = left > 0 ? "يمكنك الاستماع مرة أخرى" : "اختر الإجابة الآن"; }
+      else status.textContent = "";
+    };
+    const opts = shuffle(it.o.map((o, i) => [o, i === it.a]));
+    const fb = h("div");
+    const optBox = h("div", {class: "opts"}, ...opts.map(([o, ok]) => h("button", {class: "opt", dir: "ltr", type: "button", onclick: e => {
+      if (answered) return; answered = true; HTOK++; try{ speechSynthesis.cancel(); }catch(er){}
+      e.target.classList.add(ok ? "ok" : "bad"); if (ok) right++; else [...optBox.children].forEach(c => { if (c.textContent === it.o[it.a]) c.classList.add("ok"); });
+      S.hoer = S.hoer || {}; if (ok) S.hoer[LEVEL + idx] = 1; save(); if (ok) gain(3);
+      lines.hidden = false; playB.disabled = false; playB.textContent = "🔁 استمع مع النص (تُضاء الجملة)"; status.textContent = "";
+      fb.replaceChildren(h("div", {class: "tip"}, ok ? "✅ صحيح!" : "❌ الإجابة الصحيحة: " + it.o[it.a]), h("button", {class: "btn main", type: "button", style: "margin-top:8px", onclick: () => { k++; if (k < ids.length) drawQ(); else end(); }}, k + 1 < ids.length ? "التالي ←" : "النتيجة 🏁"));
+    }}, o)));
+    it.l.forEach(([spk, de, ar]) => { const toks = de.split(/\s+/);
+      lines.append(h("div", {class: "hline sp" + spk}, h("span", {class: "hspk"}, spk === "D" ? "📢" : spk === "A" ? "👨" : "👩"),
+        h("div", null, h("p", {class: "ade", dir: "ltr", style: "font-size:17px"}, ...toks.flatMap((t, i) => [h("span", {class: "aw", role: "button", tabindex: 0, onclick: () => wordSheet(de, ar, i)}, t), " "]), sayBtn(de)), h("p", {class: "aar"}, ar)))); });
+    const rateSel = h("select", {class: "sel", onchange: ev => { S.hoerRate = +ev.target.value; save(); }}, ...[[0.75, "🐢 أبطأ"], [0.95, "سرعة الامتحان"], [1.1, "⚡ أسرع"]].map(([v, tx]) => h("option", {value: v, selected: (S.hoerRate || 0.95) === v ? "" : null}, tx)));
+    box.replaceChildren(h("p", {class: "muted"}, ic + " " + nm), h("h2", {dir: "ltr", style: "text-align:left"}, it.q),
+      h("div", {class: "songbar"}, playB, status), h("div", {style: "display:flex;justify-content:flex-end"}, rateSel), optBox, fb, lines);
+  };
+  const end = () => { $("#title").textContent = "🎧 النتيجة"; const p = Math.round(right / ids.length * 100);
+    box.replaceChildren(h("h1", null, "🏁 " + right + " من " + ids.length), h("div", {class: "tip"}, p >= 80 ? "ممتاز! سمعك ممتاز لهذا المستوى 🎉" : p >= 60 ? "جيد! أعِد الأسئلة الخاطئة واستمع مع النص." : "لا بأس، السمع يتحسّن بالتكرار. استمع مع النص ثم أعِد المحاولة."),
+      h("div", {class: "btns"}, h("button", {class: "btn main", type: "button", onclick: () => go("hoerq", {ids: shuffle(ids)})}, "🔁 أعِد التدريب"), h("button", {class: "btn", type: "button", onclick: () => go("hoeren")}, "كل الأجزاء"))); };
+  drawQ();
+}
+
 function grammar(){
   $("#title").textContent = "القواعد";
   app.append(h("h1", null, "قواعد " + LVN()), h("p", {class: "muted"}, "كل درس يوجد شرح بالعربي وجداول وأمثلة بالصوت ومفتاح حفظ واختبار. الدرس يتعلم ✅ لما تحصل على 70٪ أو أكثر."));
@@ -1912,7 +2392,7 @@ async function sayLines(lines, slow){
     await sleep(350);
   }
 }
-function stopAudio(){ if (typeof songStop === "function") songStop(); SPK++; try{ speechSynthesis.cancel(); }catch(e){} if (TTS){ try{ TTS.stop().catch(() => {}); }catch(e){} } }
+function stopAudio(){ if (typeof songStop === "function") songStop(); if (typeof HTOK !== "undefined") HTOK++; SPK++; try{ speechSynthesis.cancel(); }catch(e){} if (TTS){ try{ TTS.stop().catch(() => {}); }catch(e){} } }
 // يختار الأسئلة التي لم ترها الأول، لأن كل امتحان يطلع مختلف
 function pickFresh(key, n){
   const arr = EX[key]; S.exSeen = S.exSeen || {};
@@ -1991,6 +2471,7 @@ function exam(){
       h("div", null, h("p", {class: "lvl"}, m ? "آخر امتحان تجريبي: " + m.last + " من 100" : "لم تؤدّي امتحان تجريبي"),
         h("div", {class: "muted"}, m ? (m.last >= 60 ? "✅ ناجح! " : "❌ ما زال تحت الـ 60. ") + "أحسن نتيجة: " + m.best : "تدرب على الأجزاء الأول، ثم افعل امتحان كامل."),
         h("button", {class: "go", onclick: () => startMock()}, h("em", null, "🏁"), h("span", null, h("small", {style: "display:block;opacity:.75"}, "الأجزاء الأربعة بالترتيب · كل مرة أسئلة جديدة"), "امتحان تجريبي رقم " + (((E.hist || []).length) + 1) + " (الأجزاء الأربعة)"), h("em", null, "←")))));
+  app.append(h("button", {class: "go", style: "margin-top:10px", onclick: () => go("hoeren")}, h("em", null, "🎧"), h("span", null, h("small", {style: "display:block;opacity:.75"}, "محادثات وإعلانات ورسائل هاتفية بصوتين، مثل جزء السمع في الامتحان"), "تدريب السمع على نمط Goethe"), h("em", null, "←")));
   if (E.hist && E.hist.length) app.append(h("div", {class: "muted", style: "margin-top:8px"}, "نتايجك: " + E.hist.map(x => "#" + x.n + ": " + x.t).join(" · ")));
   // الامتحانات الرسمية
   app.append(h("h2", null, "📚 امتحانات جوته الرسمية (مجانية)"),
@@ -3735,6 +4216,7 @@ function skills(){
       h("div", {class: "bars"}, ...LV_ORDER.map(l => { const ts = SK.tracks.filter(t => t.lv === l), n = ts.reduce((a, t) => a + t.n, 0), d = ts.reduce((a, t) => a + skDoneT(t), 0);
         return h("div", {class: "bar"}, h("span", null, LV_NAME[l]), h("i", null, h("span", {style: "width:" + pct(d / n) + "%"})), h("span", null, fmt(n))); })))));
 
+  app.append(h("button", {class: "go", style: "margin-top:12px", onclick: () => go("articles")}, h("em", null, "📰"), h("span", null, h("small", {style: "display:block;opacity:.75"}, "نصوص مع الترجمة: اضغط على أيّ كلمة لمعناها وموقعها، أو الصق نصًا من كتابك"), "مقالات للقراءة " + LV_NAME[lv]), h("em", null, "←")));
   app.append(h("button", {class: "go", style: "margin-top:12px", onclick: () => go("songs", {only: "skills"})}, h("em", null, "🎵"), h("span", null, h("small", {style: "display:block;opacity:.75"}, "أغنية لكل مجموعة جمل + أغنية شاملة للمستوى"), "أغاني جمل " + LV_NAME[lv]), h("em", null, "←")));
   app.append(h("p", {class: "muted", style: "margin:14px 0 0"}, "جمل مستوى " + LV_NAME[lv] + " مقسّمة حسب المهارة. غير المستوى من الزر " + LV_NAME[lv] + " ▾ في الأعلى."));
   for (const [cat, f] of SKCAT){
