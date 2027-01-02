@@ -508,8 +508,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .hspk{font-size:22px;flex:none;margin-top:6px}.hline>div{flex:1;min-width:0}
 .hplay{font-size:17px}
 .tplay audio{margin:6px 0}
+.conjt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;text-align:left}.conjt span{background:var(--soft,#f1f5f9);border-radius:8px;padding:2px 8px;font-size:14px}.conjt span.on{background:#dcfce7;font-weight:800;color:#15803d}
+.gapbox{display:inline-block;min-width:60px;border-bottom:3px solid var(--gold,#c9a227);padding:0 6px;font-weight:800}
+.gapbox.gok,.gw.gok{background:#dcfce7;color:#15803d;border-radius:8px}
+.gapbox.gno,.gw.gno{background:#fee2e2;color:#b91c1c;border-radius:8px}
 .wrongbtn{display:block;width:100%;max-width:360px;margin:12px auto;background:#dc2626;color:#fff;font-weight:700;min-height:52px}
 .mncard{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#0f7a3d,#16a34a);color:#fff;text-align:start;font:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.25)}
+.drcard{background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 6px 18px rgba(245,158,11,.25)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dtype{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border:2px solid var(--line,#e5e7eb);border-radius:14px;background:var(--card,#fff);font:inherit;text-align:start;cursor:pointer}
+.dtype .ic{font-size:24px}.dtype small{color:var(--muted,#64748b);font-size:12.5px;line-height:1.4}
+.dtype.on{border-color:#f59e0b;background:#fff7e6;box-shadow:0 0 0 2px #f59e0b inset}
 .mnic{font-size:34px;line-height:1;background:rgba(255,255,255,.18);border-radius:14px;padding:8px}
 .mntx{flex:1;display:flex;flex-direction:column;gap:3px}.mntx b{font-size:18px}.mntx small{opacity:.9;font-size:13.5px}
 .mnar{font-size:22px;font-weight:700}
@@ -973,7 +982,7 @@ function render(){
   if (typeof RD !== "undefined" && RD.on) stopReading();
   const shp = document.getElementById("sheet"); if (shp) shp.remove();
   app.replaceChildren();
-  ({home, vocab, unit, road, chat, alphabet, topic, lesson, grammar, keys, cards, quiz, words: wordsView, test: testIntro, exam, mock, sForm, sBrief, sp1, sp2, sp3, skills, strack, sunit, squiz, tr, songs, songplay, articles, article, hoeren, hoerq, bookaudio, booklk, menschen})[current.view](current.arg);
+  ({home, vocab, unit, road, chat, alphabet, topic, lesson, grammar, keys, cards, quiz, words: wordsView, test: testIntro, exam, mock, sForm, sBrief, sp1, sp2, sp3, skills, strack, sunit, squiz, tr, songs, songplay, articles, article, hoeren, hoerq, bookaudio, booklk, menschen, drill})[current.view](current.arg);
   topbar(); tabbar();
 }
 
@@ -2431,6 +2440,7 @@ function menschen(){
     h("div", {class: "btns"}, add("A1.1", "📄 PDF كتاب A1.1"), add("A1.2", "📄 PDF كتاب A1.2"), add("LOES", "✅ ملف الحلول")), pdfIn,
     h("a", {class: "btn ghost", href: LOES_URL, target: "_blank", rel: "noopener", style: "margin-top:6px"}, "⬇️ نزّل ملف الحلول الرسمي من موقع Hueber"), have, status));
   const T = mnsTracks(), done = t => skDoneT(t);
+  app.append(h("button", {class: "mncard drcard", type: "button", style: "margin:12px 0 4px", onclick: () => go("drill")}, h("span", {class: "mnic"}, "🏋️"), h("span", {class: "mntx"}, h("b", null, "تمارين الجمل"), h("small", null, "أكمل الفراغ، اكتشف الخطأ، اسمع واختر، رتّب، اكتب، انطق")), h("span", {class: "mnar"}, "←")));
   app.append(h("button", {class: "go", style: "margin-top:10px", onclick: () => go("strack", "mns-all")}, h("em", null, "🏁"), h("span", null, h("small", {style: "display:block;opacity:.75"}, "كل جمل الدروس 1–24 في مكان واحد · " + done(T.all) + "/" + T.all.n), "المراجعة النهائية لكل الجمل"), h("b", null, "←")),
     h("details", {class: "more"}, h("summary", null, "💬 جمل كل درس (" + T.length + " درسًا)"), ...T.map(t => skRow(t))));
   [[1, "A1.1"], [2, "A1.2"]].forEach(([b, nm]) => {
@@ -2448,6 +2458,137 @@ function mnsTracks(){
   const all = Object.keys(MN_SENT).flatMap(k => MN_SENT[k].s);
   out.all = vtrack("mns-all", "a1", "🏁", "المراجعة النهائية: كل جمل Menschen A1", "كل جمل الدروس 1–24 · " + all.length + " جملة", all, 20);
   return out;
+}
+
+// ================= ✏️ أكمل الفراغ (قواعد) + 🔎 اكتشف الخطأ =================
+const GP_VERB = {
+  sein: ["bin", "bist", "ist", "sind", "seid"], haben: ["habe", "hast", "hat", "haben", "habt"], werden: ["werde", "wirst", "wird", "werden", "werdet"],
+  können: ["kann", "kannst", "können", "könnt"], müssen: ["muss", "musst", "müssen", "müsst"], dürfen: ["darf", "darfst", "dürfen", "dürft"], wollen: ["will", "willst", "wollen", "wollt"],
+  sollen: ["soll", "sollst", "sollen", "sollt"], mögen: ["mag", "magst", "mögen", "mögt"], möchten: ["möchte", "möchtest", "möchten", "möchtet"], würden: ["würde", "würdest", "würden", "würdet"],
+  war: ["war", "warst", "waren", "wart"], hatte: ["hatte", "hattest", "hatten", "hattet"]
+};
+const GP_SETS = [["der", "die", "das", "den", "dem"], ["ein", "eine", "einen", "einem", "einer"], ["kein", "keine", "keinen", "keinem", "keiner"],
+  ["mein", "meine", "meinen", "meinem", "meiner"], ["dein", "deine", "deinen", "deinem", "deiner"], ["sein", "seine", "seinen", "seinem", "seiner"], ["ihr", "ihre", "ihren", "ihrem", "ihrer"], ["unser", "unsere", "unseren", "unserem", "unserer"],
+  ["zum", "zur"], ["im", "ins"], ["am", "ans"]];
+const GP_CTR = {zum: "zu + dem (مذكر أو محايد، Dativ)", zur: "zu + der (مؤنث، Dativ)", im: "in + dem (مكان ثابت: أين؟ Dativ)", ins: "in + das (حركة إلى: إلى أين؟ Akkusativ)", am: "an + dem (Dativ)", ans: "an + das (حركة إلى: Akkusativ)"};
+const GP_TYPES = {art: 3, poss: 3, verb: 2, aux: 2, modal: 2, prep: 2, pro: 1, subj: 1, wq: 2, conj: 1, neg: 1};
+const capF = (w, like) => /^[A-ZÄÖÜ]/.test(like) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+function gpOptions(w, t){
+  const lw = w.toLowerCase();
+  for (const k in GP_VERB) if (GP_VERB[k].includes(lw)) return {opts: GP_VERB[k].filter(x => x !== lw), fam: "verb"};
+  for (const S0 of GP_SETS) if (S0.includes(lw)) return {opts: S0.filter(x => x !== lw), fam: S0.length === 2 ? "ctr" : "art"};
+  if (t === "verb" || t === "aux" || t === "modal"){
+    const m = lw.match(/^(.+?)(est|st|et|en|e|t|n)$/); if (!m || m[1].length < 2) return null;
+    const stem = m[1], dt = /[dt]$/.test(stem), forms = [stem + "e", stem + (dt ? "est" : "st"), stem + (dt ? "et" : "t"), stem + "en"].filter(x => x !== lw);
+    return {opts: [...new Set(forms)], fam: "reg"};
+  }
+  return null;
+}
+function gapPick(de){
+  let P = []; try{ P = parseSentence(de) || []; }catch(e){}
+  const toks = de.split(/\s+/), clean = toks.map(x => x.replace(/^[„“"(«]+|[.,!?;:…“"»)]+$/g, ""));
+  const cand = [];
+  let pi = 0;
+  clean.forEach((w, i) => {
+    let p = null; for (let j = pi; j < P.length; j++) if (P[j].w === w){ p = P[j]; pi = j + 1; break; }
+    const t = p ? p.t : ""; if (!w || /\d/.test(w)) return;
+    const o = gpOptions(w, t); if (!o || !o.opts.length) return;
+    const nx = clean[i + 1] || "";
+    if (o.fam === "art" && !(/^[A-ZÄÖÜ]/.test(nx) && !/^(Sie|Ihr|Ihnen)$/.test(nx)) && !(p && p.cas)) return; // أداة قبل اسم فقط
+    if (o.fam === "art" && /^(das|Das)$/.test(w) && !/^[A-ZÄÖÜ]/.test(nx)) return;
+    if ((o.fam === "verb" || o.fam === "reg") && !(p && p.fin)) return;
+    if ((o.fam === "verb" || o.fam === "reg") && p && /^(sie|Sie)$/.test(p.subjW || "")) return; // sie/Sie: أكثر من صيغة صحيحة
+    if ((o.fam === "verb" || o.fam === "reg") && (!p || !p.subjW)) return;
+    let wt = o.fam === "art" ? 3 : o.fam === "ctr" ? 3 : 2; if (p && p.cas) wt += 2;
+    if (wt > 0) cand.push({i, w, p, o, wt});
+  });
+  if (!cand.length) return null;
+  const tot = cand.reduce((a, c) => a + c.wt, 0); let r = Math.random() * tot, c = cand[0];
+  for (const x of cand){ r -= x.wt; if (r <= 0){ c = x; break; } }
+  const opts = shuffle([c.w, ...shuffle(c.o.opts).slice(0, 3).map(x => capF(x, c.w))]);
+  return {toks, clean, i: c.i, w: c.w, opts, p: c.p};
+}
+function gapWhy(g){
+  const p = g.p; const out = [];
+  const lw = g.w.toLowerCase();
+  if (GP_CTR[lw]) out.push("«" + lw + "» = " + GP_CTR[lw] + ".");
+  const nx = g.clean[g.i + 1] || "", GEN = {der: "مذكر", die: "مؤنث أو جمع", das: "محايد", ein: "مذكر أو محايد", eine: "مؤنث", kein: "مذكر أو محايد", keine: "مؤنث أو جمع"};
+  if (p && p.why && !(GP_SETS.some(S0 => S0.length > 2 && S0.includes(lw)) && !/الحالة/.test(p.why))) out.push(p.why);
+  else if (GP_SETS.some(S0 => S0.length > 2 && S0.includes(lw))){
+    const base = lw.replace(/^(mein|dein|sein|ihr|unser)/, "ein");
+    const gen = base === "eine" && lw !== "eine" ? "مؤنث أو جمع" : GEN[base];
+    out.push(g.i === 0 ? "«" + nx + "» هنا هو الفاعل في أول الجملة، والفاعل دائمًا في Nominativ." + (gen ? " و«" + nx + "» " + gen + "، فأداته «" + lw + "»." : "")
+      : "الأداة تتغيّر حسب جنس الاسم «" + nx + "» وحالته في الجملة (Nominativ / Akkusativ / Dativ)، والصحيح هنا «" + lw + "».");
+  }
+  if (p && (p.t === "verb" || p.t === "aux" || p.t === "modal" || p.fin) && p.subjW){
+    const FULL = {sein: "bin bist ist sind seid sind", haben: "habe hast hat haben habt haben", werden: "werde wirst wird werden werdet werden", können: "kann kannst kann können könnt können", müssen: "muss musst muss müssen müsst müssen",
+      dürfen: "darf darfst darf dürfen dürft dürfen", wollen: "will willst will wollen wollt wollen", sollen: "soll sollst soll sollen sollt sollen", mögen: "mag magst mag mögen mögt mögen", möchten: "möchte möchtest möchte möchten möchtet möchten",
+      würden: "würde würdest würde würden würdet würden", war: "war warst war waren wart waren", hatte: "hatte hattest hatte hatten hattet hatten"};
+    let row = null; for (const k in FULL) if (FULL[k].split(" ").includes(lw)) row = FULL[k].split(" ");
+    if (!row){ const m = lw.match(/^(.+?)(est|st|et|en|e|t|n)$/); if (m){ const st0 = m[1], dt = /[dt]$/.test(st0); row = [st0 + "e", st0 + (dt ? "est" : "st"), st0 + (dt ? "et" : "t"), st0 + "en", st0 + (dt ? "et" : "t"), st0 + "en"]; } }
+    out.push("🔑 الفاعل هنا «" + p.subjW + "»، لذلك يأتي الفعل بصيغة «" + g.w + "».");
+    if (row) out.push(h("div", {dir: "ltr", class: "conjt"}, ...["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"].map((pr, k) => h("span", {class: row[k] === lw ? "on" : ""}, pr + " " + row[k]))));
+  }
+  if (!out.length) out.push("الكلمة الصحيحة «" + g.w + "» هي التي تناسب الجملة.");
+  return out;
+}
+function gapExercise(de, ar, finish, isAnswered){
+  const g = gapPick(de); if (!g) return null;
+  const line = h("p", {class: "prompt de", dir: "ltr", style: "font-size:21px;line-height:1.8"}, ...g.toks.flatMap((t, k) => [k === g.i ? h("span", {class: "gapbox"}, t.replace(g.clean[k], "____")) : t, " "]));
+  const why = h("div");
+  const o = h("div", {class: "opts"});
+  g.opts.forEach(x => { const b = h("button", {class: "opt de", style: "font-size:18px", onclick: () => { if (isAnswered()) return; const ok = x === g.w;
+    b.classList.add(ok ? "ok" : "no"); [...o.children].forEach(c => { if (c.textContent === g.w) c.classList.add("ok"); });
+    line.querySelector(".gapbox").textContent = g.toks[g.i]; line.querySelector(".gapbox").classList.add(ok ? "gok" : "gno");
+    why.replaceChildren(h("div", {class: "tip", style: "font-size:14.5px"}, h("b", null, ok ? "✅ لماذا «" + g.w + "»؟ " : "❌ الصحيح «" + g.w + "» وليس «" + x + "». "), ...gapWhy(g).map(t => h("div", {style: "margin-top:4px"}, t))));
+    finish(ok, ""); }}, h("bdi", {dir: "ltr"}, x)); o.append(b); });
+  return [line, h("div", {class: "muted", style: "text-align:center"}, "اختر الكلمة الصحيحة للفراغ · المعنى: " + ar), o, why];
+}
+function errorExercise(de, ar, finish, isAnswered){
+  const g = gapPick(de); if (!g) return null;
+  const bad = g.opts.find(x => x !== g.w); if (!bad) return null;
+  const why = h("div");
+  const line = h("div", {class: "gl", dir: "ltr", style: "justify-content:center;margin:12px 0"});
+  g.toks.forEach((t, k) => { const shown = k === g.i ? t.replace(g.clean[k], bad) : t;
+    const b = h("button", {class: "gw", type: "button", onclick: () => { if (isAnswered()) return; const ok = k === g.i;
+      b.classList.add(ok ? "gok" : "gno"); const right = line.children[g.i]; right.classList.add("gok"); right.querySelector("b").textContent = bad + " ← " + g.w;
+      why.replaceChildren(h("div", {class: "tip", style: "font-size:14.5px"}, h("b", null, (ok ? "✅ صحيح! " : "❌ الخطأ في «" + bad + "». ") + "الصواب «" + g.w + "». "), ...gapWhy(g).map(t => h("div", {style: "margin-top:4px"}, t))));
+      finish(ok, ""); }}, h("b", null, shown)); line.append(b); });
+  return [h("div", {class: "muted", style: "text-align:center"}, "في الجملة كلمة واحدة خطأ. اضغط عليها · المعنى: " + ar), line, why];
+}
+
+// ================= 🏋️ تمارين الجمل: أيقونة مستقلة =================
+const DRILL_TYPES = [["mix", "🎲", "مختلط", "كل الأنواع معًا"], ["gap", "✏️", "أكمل الفراغ (قواعد)", "اختر الأداة أو الفعل الصحيح مع السبب"], ["error", "🔎", "اكتشف الخطأ", "اضغط على الكلمة الخطأ واعرف السبب"],
+  ["listen", "👂", "اسمع واختر المعنى", "تسمع الألماني وتختار العربي"], ["arpick", "📖", "اقرأ واختر المعنى", "تقرأ الألماني وتختار العربي"], ["pick", "✅", "اختر الترجمة الألمانية", "تقرأ العربي وتختار الألماني"],
+  ["order", "🧩", "رتّب الجملة", "رتّب الكلمات بالترتيب الصحيح"], ["write", "✍️", "اسمع واكتب", "اكتب الجملة التي تسمعها"], ["speak", "🎤", "انطق", "قل الجملة والمايك يقيّم نطقك"]];
+function drillSources(){
+  const T = mnsTracks(), out = [["mn-all", "📗 كل جمل كتاب Menschen", T.all.units.flat()]];
+  T.forEach(t => out.push([t.id, "📗 " + t.name.replace(/^جمل /, ""), t.units.flat()]));
+  return out;
+}
+function drill(){
+  $("#title").textContent = "🏋️ تمارين جمل Menschen";
+  S.drill = S.drill || {type: "mix", src: "mn-all", n: 10};
+  const D = S.drill, SRC = drillSources();
+  if (!SRC.some(x => x[0] === D.src)) D.src = "mn-all";
+  app.append(h("h1", null, "🏋️ تمارين جمل Menschen"), h("p", {class: "muted"}, "جمل دروس كتاب Menschen فقط. اختر نوع التمرين، ثم كل الجمل أو جمل درس واحد، ثم ابدأ."));
+  const types = h("div", {class: "dgrid"});
+  const drawT = () => types.replaceChildren(...DRILL_TYPES.map(([k, ic, nm, ds]) => h("button", {class: "dtype" + (D.type === k ? " on" : ""), type: "button", onclick: () => { D.type = k; save(); drawT(); }}, h("span", {class: "ic"}, ic), h("b", null, nm), h("small", null, ds))));
+  drawT();
+  const sel = h("select", {class: "sel", style: "width:100%;font-size:16px;min-height:48px", onchange: e => { D.src = e.target.value; save(); cnt(); }}, ...SRC.map(([k, nm, L]) => h("option", {value: k, selected: D.src === k ? "" : null}, nm + " (" + L.length + ")")));
+  const nSel = h("select", {class: "sel", onchange: e => { D.n = +e.target.value; save(); }}, ...[10, 20, 30, 50].map(v => h("option", {value: v, selected: D.n === v ? "" : null}, v + " سؤالًا")));
+  const info = h("p", {class: "muted", style: "font-size:14px"}); const cnt = () => { const s0 = SRC.find(x => x[0] === D.src); info.textContent = s0 ? "في هذا الاختيار " + s0[2].length + " جملة." : ""; }; cnt();
+  const start = () => {
+    const s0 = SRC.find(x => x[0] === D.src) || SRC[0], pairs = shuffle(s0[2].slice()).slice(0, D.n);
+    const id = "drill-" + D.src, tt = vtrack(id, LEVEL, "🏋️", "تمارين: " + s0[1], "", pairs, pairs.length);
+    const kinds = ["gap", "listen", "pick", "arpick", "order", "error", "write"];
+    const items = pairs.map((_, i) => ({i, kind: D.type === "mix" ? kinds[i % kinds.length] : D.type}));
+    const ty = DRILL_TYPES.find(x => x[0] === D.type);
+    go("squiz", {id: tt.id, u: 0, title: ty[1] + " " + ty[2], items});
+  };
+  app.append(h("h2", null, "1️⃣ نوع التمرين"), types, h("h2", null, "2️⃣ الجمل"), sel, info,
+    h("div", {class: "btns", style: "margin-top:10px;align-items:center"}, h("span", {class: "muted"}, "عدد الأسئلة:"), nSel),
+    h("button", {class: "btn main", style: "width:100%;min-height:58px;font-size:19px;margin-top:14px", onclick: start}, "▶ ابدأ التمرين"));
 }
 
 function grammar(){
@@ -4769,7 +4910,10 @@ function sunit({id, u}){
     h("button", {class: "btn main", onclick: ex("mix", "📝 تمرين مختلط")}, "📝 تمرين مختلط"),
     h("button", {class: "btn", onclick: ex("pick", "✅ اختر الترجمة")}, "✅ اختر الترجمة"),
     h("button", {class: "btn", onclick: ex("order", "🧩 رتب الجملة")}, "🧩 رتب الجملة"),
-    h("button", {class: "btn", onclick: ex("listen", "👂 استمع وافهم")}, "👂 استمع وافهم"),
+    h("button", {class: "btn", onclick: ex("listen", "👂 اسمع واختر المعنى")}, "👂 اسمع واختر المعنى"),
+    h("button", {class: "btn", onclick: ex("arpick", "📖 اقرأ واختر المعنى")}, "📖 اقرأ واختر المعنى"),
+    h("button", {class: "btn", style: "background:#0f7a3d;color:#fff", onclick: ex("gap", "✏️ أكمل الفراغ (قواعد)")}, "✏️ أكمل الفراغ (قواعد)"),
+    h("button", {class: "btn", style: "background:#b45309;color:#fff", onclick: ex("error", "🔎 اكتشف الخطأ")}, "🔎 اكتشف الخطأ"),
     h("button", {class: "btn", onclick: ex("write", "✍️ استمع واكتب")}, "✍️ استمع واكتب"),
     h("button", {class: "btn", onclick: ex("speak", "🎤 انطق الجمل")}, "🎤 انطق الجمل")));
   list.forEach(([de, ar], i) => {
@@ -4787,7 +4931,7 @@ function sunit({id, u}){
 }
 function skItems(t, u, kind){
   const list = t.units[u], idx = shuffle(list.map((_, i) => i));
-  const kinds = ["pick", "listen", "order", "write"];
+  const kinds = ["gap", "listen", "pick", "arpick", "order", "error", "write"];
   return idx.map((i, k) => ({i, kind: kind === "mix" ? kinds[k % 4] : kind}));
 }
 function skOpts(t, u, i, col){
@@ -4799,6 +4943,7 @@ function skOpts(t, u, i, col){
 const deNorm = s => norm(s).replace(/[„“"'’]/g, "");
 function squiz(st){
   const t = skTrack(st.id), u = st.u;
+  if (!t){ current = {view: "drill", arg: null}; return drill(); }
   $("#title").textContent = st.title;
   st.k = st.k || 0; st.right = st.right || 0;
   if (st.k >= st.items.length){
@@ -4824,16 +4969,28 @@ function squiz(st){
     next.hidden = false; say(de);
   }
   const deBtn = x => h("bdi", {dir: "ltr"}, x);
-  if (it.kind === "pick" || it.kind === "listen"){
-    const col = it.kind === "pick" ? 0 : 1, opts = skOpts(t, u, it.i, col);
-    if (it.kind === "pick") app.append(h("div", {class: "prompt", style: "font-size:22px"}, ar), h("div", {class: "muted", style: "text-align:center"}, "اختر الجملة الألمانية الصحيحة"));
+  let kind = it.kind;
+  if (kind === "gap" || kind === "error"){
+    const parts = (kind === "gap" ? gapExercise : errorExercise)(de, ar, (ok, m) => finish(ok, m), () => answered);
+    if (parts) app.append(...parts); else kind = "arpick";
+  }
+  if (kind === "arpick"){
+    const opts = skOpts(t, u, it.i, 1);
+    app.append(h("div", {class: "prompt de", dir: "ltr", style: "font-size:22px"}, de), h("div", {class: "btns", style: "justify-content:center"}, sayBtn(de)), h("div", {class: "muted", style: "text-align:center"}, "اقرأ الجملة واختر معناها بالعربي"));
+    const o = h("div", {class: "opts"});
+    opts.forEach(x => { const b = h("button", {class: "opt", onclick: () => { if (answered) return; const ok = x[0] === de;
+      b.classList.add(ok ? "ok" : "no"); o.children[opts.findIndex(y => y[0] === de)].classList.add("ok"); finish(ok); }}, x[1]); o.append(b); });
+    app.append(o);
+  } else if (kind === "pick" || kind === "listen"){
+    const col = kind === "pick" ? 0 : 1, opts = skOpts(t, u, it.i, col);
+    if (kind === "pick") app.append(h("div", {class: "prompt", style: "font-size:22px"}, ar), h("div", {class: "muted", style: "text-align:center"}, "اختر الجملة الألمانية الصحيحة"));
     else { app.append(h("div", {class: "prompt"}, h("button", {class: "btn main", style: "font-size:22px;min-height:64px;padding:0 24px", onclick: () => say(de)}, "🔊 استمع"), " ", h("button", {class: "btn", onclick: () => say(de, true)}, "🐢")),
       h("div", {class: "muted", style: "text-align:center"}, "ما معنى الجملة؟")); setTimeout(() => say(de), 250); }
     const o = h("div", {class: "opts"});
     opts.forEach(x => { const b = h("button", {class: "opt" + (col === 0 ? " de" : ""), style: col === 0 ? "font-size:17px" : "", onclick: () => { if (answered) return; const ok = x[0] === de;
       b.classList.add(ok ? "ok" : "no"); o.children[opts.findIndex(y => y[0] === de)].classList.add("ok"); finish(ok); }}, col === 0 ? deBtn(x[0]) : x[1]); o.append(b); });
     app.append(o);
-  } else if (it.kind === "order"){
+  } else if (kind === "order"){
     const toks = de.split(" "), pool = shuffle(toks.map((w, k) => ({w, k}))), ans = [];
     const line = h("div", {class: "gl", style: "min-height:52px;border:2px dashed var(--line);border-radius:14px;padding:8px;margin:10px 0"}), bank = h("div", {class: "gl", style: "justify-content:center"});
     const draw = () => {
@@ -4844,7 +5001,7 @@ function squiz(st){
     app.append(h("div", {class: "prompt", style: "font-size:21px"}, ar), h("div", {class: "muted", style: "text-align:center"}, "اضغط على الكلمات بالترتيب الصحيح"), line, bank,
       h("button", {class: "btn", style: "width:100%;margin-top:8px", onclick: () => { if (!answered) finish(false, "الترتيب الصحيح: "); }}, "🤔 لا أعرف"));
     draw();
-  } else if (it.kind === "write"){
+  } else if (kind === "write"){
     app.append(h("div", {class: "prompt"}, h("button", {class: "btn main", style: "font-size:22px;min-height:64px;padding:0 24px", onclick: () => say(de)}, "🔊 استمع"), " ", h("button", {class: "btn", onclick: () => say(de, true)}, "🐢")),
       h("div", {class: "muted", style: "text-align:center"}, "اكتب الجملة التي تسمعها · المعنى: " + ar));
     const inp = h("input", {type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", dir: "ltr", placeholder: "…"});
@@ -4856,7 +5013,7 @@ function squiz(st){
     inp.addEventListener("keydown", e => { if (e.key !== "Enter") return; e.preventDefault(); if (answered){ st.k++; render(); } else check(); });
     app.append(inp, uml, h("button", {class: "btn main", style: "width:100%;margin-top:10px", onclick: check}, "تأكد ✓"));
     setTimeout(() => { say(de); inp.focus(); }, 250);
-  } else if (it.kind === "speak"){
+  } else if (kind === "speak"){
     let tries = 0;
     app.append(h("div", {class: "prompt de", dir: "ltr", style: "font-size:22px"}, de), h("div", {class: "muted", style: "text-align:center"}, ar),
       h("div", {class: "btns", style: "justify-content:center"}, h("button", {class: "btn", onclick: () => say(de)}, "🔊 استمع"), h("button", {class: "btn", onclick: () => say(de, true)}, "🐢 ببطء")),
