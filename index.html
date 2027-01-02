@@ -508,6 +508,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .hspk{font-size:22px;flex:none;margin-top:6px}.hline>div{flex:1;min-width:0}
 .hplay{font-size:17px}
 .tplay audio{margin:6px 0}
+.pvbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pvhold{overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .abook [hidden],.songbar[hidden]{display:none!important}
 .arow.on{box-shadow:0 0 0 2px var(--gold,#c9a227) inset;background:#fffbea}
 .anow{display:block;margin-bottom:4px;direction:ltr;text-align:left}
@@ -1942,6 +1944,7 @@ function article(arg){
       const ta = h("textarea", {rows: 9, dir: "ltr", placeholder: "Guten Tag, ich heiße …", style: "width:100%;font-size:17px"}); ta.value = old || "";
       app.append(h("h1", {dir: "ltr", style: "text-align:left"}, "🎧 " + trackTitle(name)));
       (async () => { const tp = await trackArticleTop({track: name}); if (tp) app.querySelector("h1").after(tp); })();
+      app.append(trackPageBox(name), h("h2", null, "📝 نص التسجيل (اختياري)"));
       app.append(h("p", {class: "muted"}, "اكتب أو الصق هنا نص هذا التسجيل من كتابك" + (g ? " (" + g[1] + "، الصفحات " + g[4] + "، التمرين " + (trackTitle(name).split(",")[1] || "").trim() + ")" : "") + ". بعد ذلك يصير التسجيل مع نصّه: تسمع وتقرأ وتضغط على أيّ كلمة لتعرف معناها وإعرابها. النص يُحفظ على جهازك فقط."),
         ta, h("div", {class: "btns", style: "margin-top:8px"}, h("button", {class: "btn main", type: "button", onclick: () => { const t = ta.value.trim(); if (!t) return; S.trTxt[name] = t; save(); go("article", {track: name}); }}, "💾 احفظ واقرأ"),
           old ? h("button", {class: "btn ghost", type: "button", onclick: () => { delete S.trTxt[name]; save(); go("article", {track: name}); }}, "🗑️ احذف النص") : null),
@@ -1973,6 +1976,7 @@ function article(arg){
     h("div", {class: "btns"}, readB, trB, A.mine != null ? h("button", {class: "btn ghost", type: "button", onclick: () => { S.myTexts.splice(A.mine, 1); save(); go("articles"); }}, "🗑️ احذف النص") : null), body);
   { const bb = A.id ? artBookBox(A.id) : null; if (bb) app.append(bb); }
   if (A.track) (async () => { const tp = await trackArticleTop(A); const h1 = app.querySelector("h1"); if (tp && h1) h1.after(tp); })();
+  if (A.track) app.append(trackPageBox(A.track));
   if (A.q && A.q.length){
     const qb = h("div", {class: "card"}, h("h2", null, "❓ Was ist richtig? (أسئلة الفهم)"));
     let right = 0, answered = 0;
@@ -2139,7 +2143,11 @@ function bookaudio(){
       status.textContent = "💾 أحفظ " + items.length + " ملفًا على جهازك…"; await adbPut(items); status.textContent = "✅ تمت إضافة " + items.length + " ملفًا."; draw();
     }catch(er){ status.textContent = "⚠️ " + (er.message || "حدث خطأ أثناء القراءة"); }
   }});
-  app.append(h("div", {class: "btns"}, h("button", {class: "btn main", type: "button", onclick: () => inp.click()}, "➕ أضف ملف ZIP أو ملفات mp3"), inp), status,
+  const pdfLine = h("p", {class: "muted"}, ""), pdfIn = h("input", {type: "file", accept: "application/pdf,.pdf", style: "display:none", onchange: async e => {
+    const f = e.target.files[0], book = pdfIn.dataset.book; if (!f) return; status.textContent = "💾 أحفظ ملف كتاب " + book + " على جهازك…";
+    try{ await adbPut([{name: "pdf:" + book, blob: f}]); delete PDFC.docs[book]; status.textContent = "✅ أُضيف ملف كتاب " + book + ". ستظهر صفحة كل تمرين مع تسجيله."; draw(); }catch(er){ status.textContent = "⚠️ " + (er.message || "تعذّر الحفظ"); } }});
+  const pdfB = b => h("button", {class: "btn ghost", type: "button", onclick: () => { pdfIn.dataset.book = b; pdfIn.value = ""; pdfIn.click(); }}, "📄 أضف PDF كتاب " + b);
+  app.append(h("div", {class: "btns"}, h("button", {class: "btn main", type: "button", onclick: () => inp.click()}, "➕ أضف ملف ZIP أو ملفات mp3"), inp), h("div", {class: "btns"}, pdfB("A1.1"), pdfB("A1.2"), pdfIn), pdfLine, status,
     h("div", {class: "tip", style: "font-size:14px"}, "💡 أرسلتُ لك ملفّين: «Menschen_A1.1_Audio.zip» و«Menschen_A1.2_Audio.zip». نزّلهما على هاتفك، ثم اضغط الزر واختر الملف، وكرّر ذلك للملف الثاني."), list);
   const player = h("audio", {controls: true, preload: "none", style: "width:100%"});
   let cur = null, loop = false, urls = [];
@@ -2151,6 +2159,8 @@ function bookaudio(){
   async function draw(){
     urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
     let all = []; try{ all = await adbAll(); }catch(e){ list.replaceChildren(h("p", {class: "muted"}, "⚠️ التخزين غير متاح في هذا المتصفح.")); return; }
+    const pdfs = all.filter(x => !isAudioName(x.name)).map(x => x.name.slice(4)); all = all.filter(x => isAudioName(x.name));
+    pdfLine.textContent = pdfs.length ? "📄 ملفات الكتب على جهازك: " + pdfs.join(" و ") : "";
     if (!all.length){ list.replaceChildren(h("p", {class: "muted", style: "margin-top:12px"}, "لا توجد ملفات بعد.")); return; }
     all.sort((a, b) => aOrder(a.name) - aOrder(b.name) || a.name.localeCompare(b.name));
     const groups = {}; all.forEach(x => (groups[aKey(x.name)] = groups[aKey(x.name)] || []).push(x));
@@ -2196,7 +2206,7 @@ function booklk(k){
   const tp = (TOPICS || []).find(t => t.id === "mb-" + k);
   app.append(h("h1", {dir: "ltr", style: "text-align:left"}, "📘 " + L[1] + ": " + L[2]), h("p", {class: "muted"}, L[3] + " · صفحات الكتاب " + L[4]),
     tp ? h("button", {class: "go", onclick: () => go("topic", tp.id)}, h("em", null, "📝"), h("span", null, h("small", {style: "display:block;opacity:.75"}, "كل كلمات هذا الجزء من قائمة الكلمات في آخر كتابك"), tp.count + " كلمة: بطاقات، استماع، اختبار"), h("b", null, "←")) : null);
-  const box = h("div"); app.append(h("h2", null, "🎧 تسجيلات هذا الدرس ونصوصها"), box);
+  const box = h("div"); app.append(h("h2", null, "🎧 تسجيلات هذا الدرس مع صفحاتها"), box);
   (async () => {
     let all = []; try{ all = await adbAll(); }catch(e){}
     const mine = all.filter(x => trackGroup(x.name) === k).sort((a, b) => aOrder(a.name) - aOrder(b.name));
@@ -2205,13 +2215,65 @@ function booklk(k){
     S.trTxt = S.trTxt || {};
     box.replaceChildren(...mine.map(x => { const has = !!S.trTxt[x.name];
       return h("button", {class: "row arow", type: "button", onclick: () => go("article", {track: x.name})}, h("span", {class: "ic"}, has ? "📖" : "🎧"),
-        h("div", null, h("bdi", {dir: "ltr"}, trackTitle(x.name)), h("small", null, has ? "التسجيل ونصّه جاهزان: استمع واقرأ واضغط على الكلمات" : "استمع، ثم أضف نصّه من كتابك مرة واحدة")), h("span", null, "←")); }));
+        h("div", null, h("bdi", {dir: "ltr"}, trackTitle(x.name)), h("small", null, "صفحة " + trackPage(x.name) + " في الكتاب" + (has ? " · النص جاهز 📖" : ""))), h("span", null, "←")); }));
   })();
 }
 async function trackArticleTop(A){
   let all = []; try{ all = await adbAll(); }catch(e){}
   const x = all.find(y => y.name === A.track); if (!x) return null;
   return trackPlayer(x, {extra: [h("button", {class: "btn ghost", type: "button", onclick: () => go("article", {track: A.track, edit: true})}, "✏️ غيّر النص")]});
+}
+
+// ================= 📄 صفحة الكتاب لكل تسجيل: تُعرض من ملف PDF الخاص بالمتعلّم (على جهازه فقط) =================
+const PDFJS_V = "5.4.530", PDFJS_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_V + "/legacy/build/";
+const BOOK_OFF = 2; // صفحة الكتاب n = صفحة الملف n + 2
+const PDFC = {lib: null, docs: {}};
+async function pdfLib(){
+  if (PDFC.lib) return PDFC.lib;
+  const lib = await import(PDFJS_BASE + "pdf.min.mjs");
+  try{ const txt = await (await fetch(PDFJS_BASE + "pdf.worker.min.mjs")).text(); lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([txt], {type: "text/javascript"})); }
+  catch(e){ lib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "pdf.worker.min.mjs"; }
+  return PDFC.lib = lib;
+}
+async function bookPdf(book){
+  if (PDFC.docs[book]) return PDFC.docs[book];
+  const all = await adbAll(), f = all.find(x => x.name === "pdf:" + book); if (!f) return null;
+  const lib = await pdfLib(); const doc = await lib.getDocument({data: new Uint8Array(await f.blob.arrayBuffer())}).promise;
+  return PDFC.docs[book] = doc;
+}
+const isAudioName = n => !/^pdf:/.test(n);
+function trackBook(name){ const g = trackGroup(name) || ""; const n = +(g.slice(1)) || 0; if (/Intro/i.test(name)) return "A1.1"; return g[0] === "M" ? (n <= 4 ? "A1.1" : "A1.2") : (n <= 12 ? "A1.1" : "A1.2"); }
+function trackPage(name){
+  S.trPage = S.trPage || {}; if (S.trPage[name]) return S.trPage[name];
+  if (/Intro/i.test(name)) return 8;
+  const g = trackGroup(name), L = bookLk(g || ""); if (!L) return 9;
+  const p1 = +L[4].split("–")[0];
+  if (g[0] === "M") return p1 + 3;
+  const e = +((name.match(/,\s*(\d+)/) || [0, 1])[1]);
+  return p1 + (e <= 2 ? 0 : e <= 4 ? 1 : e <= 7 ? 2 : 3);
+}
+function pageViewer(book, page, onPin){
+  const wrap = h("div", {class: "card pview"}), cv = h("canvas", {style: "width:100%;height:auto;display:block;border-radius:8px;background:#fff"}), holder = h("div", {class: "pvhold", dir: "ltr"}, cv);
+  const lab = h("b", null, ""), msg = h("p", {class: "muted"}, "⏳ أفتح صفحة الكتاب…");
+  let cur = page, zoom = false, tok = 0;
+  const draw = async () => { const my = ++tok; lab.textContent = "صفحة " + cur;
+    try{ const doc = await bookPdf(book); if (!doc){ msg.replaceChildren("لم تُضِف ملف PDF لكتاب " + book + " بعد. ", h("button", {class: "btn main", type: "button", onclick: () => go("bookaudio")}, "📄 أضف ملف الكتاب")); holder.hidden = true; return; }
+      const pn = Math.min(doc.numPages, Math.max(1, cur + BOOK_OFF)), pg = await doc.getPage(pn); if (my !== tok) return;
+      const base = holder.clientWidth || wrap.clientWidth || 320, w = base * (zoom ? 2.2 : 1), v0 = pg.getViewport({scale: 1}), dpr = Math.min(2, window.devicePixelRatio || 1), sc = w / v0.width * dpr, vp = pg.getViewport({scale: sc});
+      cv.width = vp.width; cv.height = vp.height; cv.style.width = zoom ? w + "px" : "100%"; holder.style.overflowX = zoom ? "auto" : "hidden";
+      await pg.render({canvasContext: cv.getContext("2d"), viewport: vp}).promise; msg.textContent = ""; holder.hidden = false;
+    }catch(e){ msg.textContent = "⚠️ تعذّر فتح الصفحة: " + (e.message || e); }
+  };
+  cv.onclick = () => { zoom = !zoom; draw(); };
+  wrap.append(h("div", {class: "pvbar"}, h("button", {class: "btn ghost", type: "button", onclick: () => { cur = Math.max(1, cur - 1); draw(); }}, "→ السابقة"), lab,
+      h("button", {class: "btn ghost", type: "button", onclick: () => { cur++; draw(); }}, "التالية ←")),
+    msg, holder, h("p", {class: "muted", style: "font-size:13px;margin:6px 0 0"}, "👆 اضغط على الصفحة لتكبيرها. الصفحة من ملف كتابك على هاتفك."),
+    onPin ? h("button", {class: "btn ghost", type: "button", onclick: () => { onPin(cur); toast("📌 حُفظت: صفحة " + cur + " لهذا التسجيل"); }}, "📌 هذه هي صفحة التسجيل") : null);
+  setTimeout(draw, 30);
+  return wrap;
+}
+function trackPageBox(name){
+  return h("div", null, h("h2", null, "📄 صفحة التمرين في كتابك"), pageViewer(trackBook(name), trackPage(name), p => { S.trPage = S.trPage || {}; S.trPage[name] = p; save(); }));
 }
 
 function grammar(){
